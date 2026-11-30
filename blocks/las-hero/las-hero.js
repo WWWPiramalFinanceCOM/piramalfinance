@@ -36,8 +36,12 @@ export default function decorate(block) {
   rows.slice(cardStart).forEach((row) => card.append(row));
   block.append(card);
 
-  // TODO (Day 5-6): mount the apply loan form inside the card, below the heading text,
-  // and hide the fallback button once the form has loaded.
-
   block.classList.add('las-hero-ready');
+
+  // Build the call-back form inside the card. It is loaded after the page is shown, and the
+  // fallback button is hidden once the form is there (see .las-hero-card-form in las-hero.css).
+  // If the form cannot load, the button simply stays.
+  import('./las-hero-form.js')
+    .then((module) => module.default(card))
+    .catch(() => {});
 }

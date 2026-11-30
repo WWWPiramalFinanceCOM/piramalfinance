@@ -529,3 +529,323 @@
     line-height: 22px;
   }
 }
+
+/*
+ * Call-back form inside the card (built by las-hero-form.js, only when JavaScript runs).
+ * The fallback "Apply Now" button is hidden once the form is there. Colours, font and radius
+ * come from the shared LAS tokens so the form matches the rest of the page.
+ */
+.las-hero-card-form > .las-hero-r-cardbutton {
+  display: none;
+}
+
+.las-form {
+  font-family: var(--las-font);
+  color: var(--las-ink);
+}
+
+.las-form [hidden] {
+  display: none;
+}
+
+/* Three bars show how far along the visitor is */
+.las-form-progress {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.las-form-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--las-border);
+}
+
+.las-form-progress .las-form-done {
+  background: var(--las-orange);
+}
+
+.las-form-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.las-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.las-form-field label,
+.las-form-label {
+  color: var(--las-blue);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.las-form input[type="text"],
+.las-form input[type="tel"],
+.las-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--las-input-border);
+  border-radius: 8px;
+  background: var(--las-white);
+  color: var(--las-ink);
+  font-family: var(--las-font);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.las-form input::placeholder {
+  color: #8a949e;
+}
+
+.las-form input:focus-visible,
+.las-form select:focus-visible,
+.las-form button:focus-visible {
+  outline: 2px solid var(--las-orange);
+  outline-offset: 2px;
+}
+
+.las-form [aria-invalid="true"] {
+  border-color: #c0392b;
+}
+
+/* Error lines take no space until there is a message */
+.las-form-error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.las-form-error:empty {
+  display: none;
+}
+
+.las-form-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.las-form-consent input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--las-orange);
+}
+
+.las-form-consent label {
+  color: var(--las-grey);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Main button (same look as the card's fallback button) */
+.las-form-button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 4px 0 0;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--las-orange);
+  color: var(--las-white);
+  font-family: var(--las-font);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.las-form .las-form-button:hover,
+.las-form .las-form-button:focus {
+  background: #d9552f;
+}
+
+.las-form .las-form-button:disabled {
+  background: var(--las-orange);
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Small buttons that look like text */
+.las-form-link,
+.las-form-text-button {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-family: var(--las-font);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.las-form-link {
+  color: var(--las-orange);
+  font-size: 14px;
+}
+
+.las-form-text-button {
+  align-self: center;
+  color: var(--las-blue);
+  font-size: 14px;
+}
+
+.las-form .las-form-link:hover,
+.las-form .las-form-link:focus,
+.las-form .las-form-text-button:hover,
+.las-form .las-form-text-button:focus {
+  background: none;
+  text-decoration: underline;
+}
+
+.las-form .las-form-link:disabled {
+  background: none;
+  color: var(--las-grey);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* OTP boxes */
+.las-form-otp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.las-form .las-form-otp input {
+  padding: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.las-form-otp-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--las-grey);
+  font-size: 14px;
+}
+
+/* Details screen */
+.las-form-verified {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--las-rose);
+  color: var(--las-blue);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+}
+
+.las-form-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.las-form-choice {
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--las-input-border);
+  border-radius: 8px;
+  background: var(--las-white);
+  color: var(--las-ink);
+  font-family: var(--las-font);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.las-form .las-form-choice:hover,
+.las-form .las-form-choice:focus {
+  border-color: var(--las-orange);
+  background: var(--las-white);
+}
+
+.las-form .las-form-choice[aria-pressed="true"] {
+  border-color: var(--las-orange);
+  background: var(--las-peach);
+  color: var(--las-orange);
+}
+
+.las-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Thank-you screen */
+.las-form-thanks {
+  align-items: center;
+  text-align: center;
+}
+
+.las-form-tick {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--las-rose);
+  color: var(--las-orange);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.las-form-thanks h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 800;
+}
+
+.las-form-thanks p {
+  margin: 0;
+  color: var(--las-grey);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Two columns for the paired fields once there is room */
+@media (width >= 400px) {
+  .las-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop card is narrow and uses smaller type, so the form does too */
+@media (width >= 1000px) {
+  .las-form input[type="text"],
+  .las-form input[type="tel"],
+  .las-form select {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .las-form-field label,
+  .las-form-label {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .las-form-button {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}

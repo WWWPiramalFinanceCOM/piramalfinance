@@ -38,11 +38,21 @@ function makeTable(block, repsonseData, count) {
   block.innerHTML = `<table> ${headLi + rowLi} <table>`;
 }
 
+// True when the value is an AEM file path (/content/dam/...) or an http(s) address
+function isLink(value) {
+  const text = String(value || '').trim();
+  return text.startsWith('/content/dam/') || /^https?:\/\/\S+$/.test(text);
+}
+
 function createRow(data, key) {
   const td = key.map(function (key) {
     var value = data[key]
     if (data[key + " URL"]) {
       return `<td><a target="_blank" href="${data[key + " URL"]}">${value}</a></td>`;
+    }
+    // Cell holds a file path or web address (e.g. a PDF) with no "URL" column: show it as a link
+    if (isLink(value)) {
+      return `<td><a target="_blank" rel="noopener" href="${String(value).trim()}">View</a></td>`;
     }
     return `<td>${value}</td>`;
   })

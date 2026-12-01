@@ -38,11 +38,13 @@ function makeTable(block, repsonseData, count) {
   block.innerHTML = `<table> ${headLi + rowLi} <table>`;
 }
 
-// True when the value is an AEM file path (/content/dam/...) or an http(s) address
-function isLink(value) {
-  const text = String(value || '').trim();
-  return text.startsWith('/content/dam/') || /^https?:\/\/\S+$/.test(text);
-}
+// Gold loan sheet: the newspaper name column is linked using the link column shown here.
+// The link columns themselves are hidden from the table.
+// Sheets without these columns (e.g. the e-auction sheet) are not affected.
+const LINK_COLUMNS = {
+  'Name of Newspaper (Ver.)': 'Hyperlink for Publication (Vernacular)',
+  'Name of Newspaper (Eng.)': 'Hyperlink for Publication (English)',
+};
 
 function createRow(data, key) {
   const td = key.map(function (key) {
@@ -50,9 +52,10 @@ function createRow(data, key) {
     if (data[key + " URL"]) {
       return `<td><a target="_blank" href="${data[key + " URL"]}">${value}</a></td>`;
     }
-    // Cell holds a file path or web address (e.g. a PDF) with no "URL" column: show it as a link
-    if (isLink(value)) {
-      return `<td><a target="_blank" rel="noopener" href="${String(value).trim()}">View</a></td>`;
+    // Newspaper name with a link column: show the name as a link (plain text if the link is empty)
+    const link = String(data[LINK_COLUMNS[key]] || '').trim();
+    if (link) {
+      return `<td><a target="_blank" rel="noopener" href="${link}">${value}</a></td>`;
     }
     return `<td>${value}</td>`;
   })
@@ -68,5 +71,10 @@ function createHead(data) {
 }
 
 function getFilterTableCell(data) {
-  return Object.keys(data).filter((key) => !key.includes("URL") || Object.keys(data).includes(key + " URL"))
+  const columns = Object.keys(data);
+  // A link column is hidden only when its newspaper name column is in the sheet
+  const hiddenLinkColumns = Object.keys(LINK_COLUMNS)
+    .filter((nameColumn) => columns.includes(nameColumn))
+    .map((nameColumn) => LINK_COLUMNS[nameColumn]);
+  return columns.filter((key) => (!key.includes("URL") || columns.includes(key + " URL")) && !hiddenLinkColumns.includes(key))
 }

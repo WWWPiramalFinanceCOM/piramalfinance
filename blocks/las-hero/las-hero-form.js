@@ -13,8 +13,9 @@
  * stay in the page HTML, so the page still works with JavaScript off.
  */
 
-// Name the OTP service knows this product by. TODO: confirm the right value with the API owner.
-const PRODUCT_NAME = 'Loan Against Securities';
+// Name the OTP service knows this product by. It is the same value the site's apply loan form
+// sends for Loan Against Securities. The brand has been asked to confirm it.
+const PRODUCT_NAME = 'Loan Against Security';
 const SOURCE = 'Leadform';
 const RESEND_SECONDS = 30;
 
@@ -30,7 +31,7 @@ const STATES = [
 const INVESTMENT_TYPES = ['Mutual funds', 'Shares'];
 
 const CONSENT_TEXT = 'I authorise Piramal Finance to contact me about this application by call, '
-  + 'SMS, email or WhatsApp. This overrides my DND registration.';
+  + 'SMS, email or WhatsApp.';
 
 /* ---------- small helpers ---------- */
 

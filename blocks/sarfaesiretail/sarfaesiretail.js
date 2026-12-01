@@ -46,18 +46,27 @@ const LINK_COLUMNS = {
   'Name of Newspaper (Eng.)': 'Hyperlink for Publication (English)',
 };
 
+// Gold loan sheet: long address columns get a "wide-column" class.
+// The CSS gives them a minimum width on phones so the text does not wrap one word per line.
+// The e-auction sheet has a column called just "Address", so it is not affected.
+const WIDE_COLUMNS = ['Branch Address', 'District Address'];
+
+function columnClass(column) {
+  return WIDE_COLUMNS.includes(column) ? ' class="wide-column"' : '';
+}
+
 function createRow(data, key) {
   const td = key.map(function (key) {
     var value = data[key]
     if (data[key + " URL"]) {
-      return `<td><a target="_blank" href="${data[key + " URL"]}">${value}</a></td>`;
+      return `<td${columnClass(key)}><a target="_blank" href="${data[key + " URL"]}">${value}</a></td>`;
     }
     // Newspaper name with a link column: show the name as a link (plain text if the link is empty)
     const link = String(data[LINK_COLUMNS[key]] || '').trim();
     if (link) {
-      return `<td><a target="_blank" rel="noopener" href="${link}">${value}</a></td>`;
+      return `<td${columnClass(key)}><a target="_blank" rel="noopener" href="${link}">${value}</a></td>`;
     }
-    return `<td>${value}</td>`;
+    return `<td${columnClass(key)}>${value}</td>`;
   })
   return `<tr>${td.join('')}</tr>`
 }
@@ -65,7 +74,7 @@ function createRow(data, key) {
 function createHead(data) {
   return `
             <tr>
-                ${(data).map((header) => `<th>${header}</th>`).join('')}
+                ${(data).map((header) => `<th${columnClass(header)}>${header}</th>`).join('')}
             </tr>
         `;
 }

@@ -1,0 +1,6 @@
+/* Gold loan e-auction table: keep the long address columns readable on phones and tablets */
+@media screen and (max-width: 1023.99px) {
+  .section.sarfaesi-retail-wrapper .sarfaesiretail-wrapper .sarfaesiretail table .wide-column {
+    min-width: 240px;
+  }
+}

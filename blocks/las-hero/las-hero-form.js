@@ -3,7 +3,7 @@
  *
  * Four screens inside the hero card, shown one at a time:
  *   1. contact   - name, mobile number, consent tick, "Get OTP"
- *   2. otp       - six OTP boxes, "Resend OTP", "Verify OTP", "Change mobile number"
+ *   2. otp       - four OTP boxes, "Resend OTP", "Verify OTP", "Change mobile number"
  *   3. details   - PAN, investment type, amounts, state, city, "Request a Call Back"
  *   4. thanks    - thank-you message and "Start again"
  *
@@ -18,6 +18,8 @@
 const PRODUCT_NAME = 'Loan Against Security';
 const SOURCE = 'Leadform';
 const RESEND_SECONDS = 30;
+// The OTP service sends a 4-digit code (the site's apply loan form also uses 4 digits)
+const OTP_LENGTH = 4;
 
 const STATES = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
@@ -203,7 +205,7 @@ function buildContactScreen(go, state) {
 }
 
 function buildOtpScreen(go) {
-  const boxes = Array.from({ length: 6 }, (_, index) => el('input', {
+  const boxes = Array.from({ length: OTP_LENGTH }, (_, index) => el('input', {
     type: 'text',
     inputmode: 'numeric',
     maxlength: '1',
@@ -242,11 +244,11 @@ function buildOtpScreen(go) {
     });
     // Pasting a full code fills all the boxes
     box.addEventListener('paste', (event) => {
-      const digits = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+      const digits = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
       if (!digits) return;
       event.preventDefault();
       boxes.forEach((item, i) => { item.value = digits[i] || ''; });
-      boxes[Math.min(digits.length, 5)].focus();
+      boxes[Math.min(digits.length, OTP_LENGTH - 1)].focus();
     });
   });
 
@@ -278,8 +280,8 @@ function buildOtpScreen(go) {
     event.preventDefault();
     message.textContent = '';
     const code = boxes.map((box) => box.value).join('');
-    if (code.length < 6) {
-      message.textContent = 'Please enter the 6-digit OTP.';
+    if (code.length < OTP_LENGTH) {
+      message.textContent = `Please enter the ${OTP_LENGTH}-digit OTP.`;
       return;
     }
     verify.disabled = true;

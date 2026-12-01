@@ -88,8 +88,9 @@ main > div:has(.las-interest) {
   margin: 0;
   padding: 6px 0 24px 60px;
   color: var(--las-ink);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 28px;
+  font-weight: 400;
   counter-increment: las-step;
 }
 
@@ -105,7 +106,7 @@ main > div:has(.las-interest) {
   box-sizing: border-box;
   width: 40px;
   height: 40px;
-  border: 2px solid var(--las-orange);
+  border: 1.75px solid var(--las-orange);
   border-radius: 50%;
   background: var(--las-white);
   color: var(--las-orange);
@@ -126,7 +127,7 @@ main > div:has(.las-interest) {
 
 .las-interest > div:has(ul):not(:has(h3, p)) li strong {
   color: #000;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* 5 and 6. Example card: two rows that look like one white card */
@@ -366,9 +367,10 @@ main > div:has(.las-interest) {
     line-height: 24px;
   }
 
-  /* Steps: 16/24 text, 20px under each step, and the line runs from circle to circle */
+  /* Steps: 16/24 text (18/28 on desktop), 20px under each step, and the line runs from circle to circle */
   .las-interest > div:has(ul):not(:has(h3, p)) li {
     padding-bottom: 20px;
+    font-size: 16px;
     line-height: 24px;
   }
 

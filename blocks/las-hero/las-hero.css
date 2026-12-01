@@ -111,13 +111,16 @@
   font-weight: 700;
 }
 
-/* 3. Title: black text, with the <em> part in orange */
-.las-hero h1 {
+/* 3. Title: black text, with the <em> part in orange.
+   The site-wide rule ".section h1" in styles.css forces 40px / 700 with !important, so the
+   size, weight and font below need !important too, otherwise the title does not match Figma.
+   ".section" in front makes this rule win over it whatever order the files load in. */
+.section .las-hero h1 {
   margin: 0;
-  font-family: var(--las-font);
-  font-size: clamp(30px, 4.4vw, 48px);
+  font-family: var(--las-font) !important;
+  font-size: clamp(30px, 4.4vw, 48px) !important;
   line-height: 1.25;
-  font-weight: 800;
+  font-weight: 800 !important;
   color: #000;
 }
 
@@ -434,8 +437,8 @@
     line-height: 18px;
   }
 
-  .las-hero h1 {
-    font-size: 28px;
+  .section .las-hero h1 {
+    font-size: 28px !important;
     line-height: 36px;
   }
 
@@ -720,8 +723,8 @@
 /* OTP boxes */
 .las-form-otp {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 56px));
+  gap: 12px;
 }
 
 .las-form .las-form-otp input {

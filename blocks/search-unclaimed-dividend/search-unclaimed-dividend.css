@@ -611,3 +611,38 @@
     min-width: 32px;
   }
 }
+/* IEPF claim section: sits below the search table.
+   Add the style "iepf-claim" to this section in AEM so these rules apply only here. */
+.section.iepf-claim {
+  font-family: Nunito-Regular, sans-serif;
+  padding-top: 24px;
+}
+
+/* Heading line (bold text) */
+.section.iepf-claim p strong {
+  color: var(--black, #333);
+  font-family: Nunito-Bold, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* Description line */
+.section.iepf-claim p {
+  color: var(--black, #333);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* "Click Here" button: orange instead of the default blue */
+.section.iepf-claim .button-container a.button:any-link {
+  background-color: var(--orange);
+  border-color: var(--orange);
+  color: var(--white, #fff);
+  font-family: Nunito-Bold, sans-serif;
+  padding: 10px 32px;
+}
+
+.section.iepf-claim .button-container a.button:any-link:hover {
+  opacity: 0.9;
+  text-decoration: none;
+}

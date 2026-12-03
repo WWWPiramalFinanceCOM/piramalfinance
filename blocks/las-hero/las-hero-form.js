@@ -8,9 +8,10 @@
  *   4. thanks    - thank-you message and "Start again"
  *
  * API flow: Get OTP -> generate-otp, Verify OTP -> verify-otp then las-lead/create (the lead is
- * saved as Partial), Request a Call Back -> las-lead/complete. The OTP URLs and the access token
- * come from the apply loan form helpers (blocks/applyloanform); the two lead URLs come from the
- * placeholders sheet (rows lasleadcreateurl and lasleadcompleteurl, e.g. "las-lead/create").
+ * saved as Partial), Request a Call Back -> las-lead/complete. All five API addresses come from
+ * the placeholders sheet, from rows used only by this form: lasgenerateotpurl, lasresendotpurl,
+ * lasverifyotpurl, lasleadcreateurl, lasleadcompleteurl (full https:// addresses). The access
+ * token comes from the apply loan form helper (blocks/applyloanform/loanformapi.js).
  * The form is built only when JavaScript runs. The card heading, text and fallback button
  * stay in the page HTML, so the page still works with JavaScript off.
  */
@@ -123,19 +124,18 @@ class FormError extends Error {
   }
 }
 
-// Loads the shared API helpers only when the visitor first needs them
-async function loadApi() {
-  const [urls, api, aem] = await Promise.all([
-    import('../applyloanform/loanformapiurls.js'),
+// Sends a POST to the address stored in the placeholders sheet under `placeholderName` and
+// returns { status, json }. The body is read even for HTTP 429 etc.
+// The form has its own rows in the sheet (las...url), so changing them never affects other forms.
+// The shared helpers are loaded only when the visitor first needs them.
+async function post(placeholderName, body) {
+  const [api, aem] = await Promise.all([
     import('../applyloanform/loanformapi.js'),
     import('../../scripts/aem.js'),
   ]);
-  const placeholders = await aem.fetchPlaceholders();
-  return { urls, placeholders, getAccessToken: api.getAccessToken };
-}
-
-// Sends a POST and returns { status, json }. The body is read even for HTTP 429 etc.
-async function post(url, token, body) {
+  const url = (await aem.fetchPlaceholders())[placeholderName];
+  if (!url) throw new FormError(GENERIC_ERROR);
+  const token = await api.getAccessToken();
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -147,9 +147,8 @@ async function post(url, token, body) {
 
 // Calls one of the three OTP APIs. Returns the response when StatusCode is 100,
 // otherwise throws a FormError with the right message.
-async function otpCall(urlName, body) {
-  const { urls, getAccessToken } = await loadApi();
-  const { status, json } = await post(urls[urlName], await getAccessToken(), body);
+async function otpCall(placeholderName, body) {
+  const { status, json } = await post(placeholderName, body);
   const code = Number(json?.returnResponse?.StatusCode ?? status);
   if (code === 100) return json;
   const restart = RESTART_CODES.includes(code);
@@ -157,7 +156,7 @@ async function otpCall(urlName, body) {
 }
 
 async function sendOtp(mobile) {
-  const json = await otpCall('generateOTPURL', {
+  const json = await otpCall('lasgenerateotpurl', {
     mobileno: mobile, source: API_SOURCE, productName: API_PRODUCT, consent: true,
   });
   session.authId = json.AuthUniqueId;
@@ -166,14 +165,14 @@ async function sendOtp(mobile) {
 }
 
 async function resendOtp() {
-  await otpCall('resendOTPUrl', {
+  await otpCall('lasresendotpurl', {
     authuniqueid: session.authId, source: API_SOURCE, productName: API_PRODUCT,
   });
 }
 
 // Checks the OTP. Throws when it is wrong; on success keeps the verification token.
 async function verifyOtp(code) {
-  const json = await otpCall('verifyOTPURL', {
+  const json = await otpCall('lasverifyotpurl', {
     authuniqueid: session.authId, otp: code, source: API_SOURCE,
   });
   session.token = json.AuthUniqueId;
@@ -182,14 +181,7 @@ async function verifyOtp(code) {
 // Calls a lead API (las-lead/create or las-lead/complete). Returns the response on success.
 // For these APIs the HTTP status and ReturnResponse.StatusCode are the same number.
 async function leadCall(placeholderName, body, handleCode) {
-  const { urls, placeholders, getAccessToken } = await loadApi();
-  const value = placeholders[placeholderName];
-  if (!value) throw new FormError(GENERIC_ERROR);
-  // The sheet can hold just the end of the address (for example "las-lead/create"). It is added
-  // to the same base address the OTP calls use. A full address (https://...) is used as it is.
-  const base = urls.generateOTPURL.replace(/generate-otp$/, '');
-  const url = value.startsWith('http') ? value : `${base}${value.replace(/^\//, '')}`;
-  const { status, json } = await post(url, await getAccessToken(), body);
+  const { status, json } = await post(placeholderName, body);
   const code = Number(json?.ReturnResponse?.StatusCode ?? status);
   if (code === 200) return json;
   // The API writes its 400 messages for the visitor, so they can be shown as they are

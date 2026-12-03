@@ -7,16 +7,14 @@
  *   3. details   - PAN, investment type, amounts, state, city, "Request a Call Back"
  *   4. thanks    - thank-you message and "Start again"
  *
- * The OTP calls (send, resend, verify) use the same site APIs as the apply loan form
- * (blocks/applyloanform). Saving the lead is NOT connected yet: see saveLead() below.
+ * API flow: Get OTP -> generate-otp, Verify OTP -> verify-otp then las-lead/create (the lead is
+ * saved as Partial), Request a Call Back -> las-lead/complete. The OTP URLs and the access token
+ * come from the apply loan form helpers (blocks/applyloanform); the two lead URLs come from the
+ * placeholders sheet (rows lasleadcreateurl and lasleadcompleteurl, e.g. "las-lead/create").
  * The form is built only when JavaScript runs. The card heading, text and fallback button
  * stay in the page HTML, so the page still works with JavaScript off.
  */
 
-// Name the OTP service knows this product by. It is the same value the site's apply loan form
-// sends for Loan Against Securities. The brand has been asked to confirm it.
-const PRODUCT_NAME = 'Loan Against Security';
-const SOURCE = 'Leadform';
 const RESEND_SECONDS = 30;
 // The OTP service sends a 4-digit code (the site's apply loan form also uses 4 digits)
 const OTP_LENGTH = 4;
@@ -30,7 +28,8 @@ const STATES = [
   'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry',
 ];
 
-const INVESTMENT_TYPES = ['Mutual funds', 'Shares'];
+// These exact words are what the lead API accepts
+const INVESTMENT_TYPES = ['Mutual Funds', 'Shares'];
 
 const CONSENT_TEXT = 'I authorise Piramal Finance to contact me about this application by call, '
   + 'SMS, email or WhatsApp.';
@@ -67,74 +66,180 @@ function showError(control, message) {
 
 /* ---------- checks on what the visitor typed ---------- */
 
-const isName = (value) => /^[A-Za-z][A-Za-z .'-]{1,59}$/.test(value.trim());
+// Same rule as the API: 2-100 characters, letters, spaces, . and '
+const isName = (value) => /^[A-Za-z][A-Za-z .']{1,99}$/.test(value.trim());
 const isMobile = (value) => /^[6-9]\d{9}$/.test(value);
 const isPan = (value) => /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(value);
 const isAmount = (value) => /^\d+$/.test(value) && Number(value) > 0;
+// The API accepts a loan from Rs 50,000 to Rs 30 Crore
+const isLoanAmount = (value) => (
+  isAmount(value) && Number(value) >= 50000 && Number(value) <= 300000000
+);
 
-/* ---------- OTP calls (same APIs as the apply loan form) ---------- */
+/* ---------- API calls (see the "Get a Call Back Lead API" document, v1.0) ---------- */
 
-// Loads the shared OTP helpers only when the visitor first asks for an OTP
-async function loadOtpApi() {
-  const [urls, api] = await Promise.all([
-    import('../applyloanform/loanformapiurls.js'),
-    import('../applyloanform/loanformapi.js'),
-  ]);
-  return { urls, getAccessToken: api.getAccessToken };
+// Fixed values the API asks for
+const API_SOURCE = 'LAS';
+const API_PRODUCT = 'LAS';
+
+// Campaign tracking values that are passed on to the lead API when they are in the page address
+const TRACKING_KEYS = [
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_adgroup', 'utm_content', 'utm_device',
+  'utm_keyword', 'utm_location', 'utm_term', 'utm_cohort', 'gclid', 'fclid',
+];
+
+// Messages for the API status codes. The text is the one the API document suggests.
+const OTP_MESSAGES = {
+  105: 'Please enter your mobile number.',
+  106: 'Please enter a valid 10-digit mobile number.',
+  107: 'Please accept the consent to continue.',
+  137: 'Please enter the OTP.',
+  138: 'OTP expired, please resend.',
+  139: 'Incorrect OTP, please try again.',
+  141: 'You have reached the resend limit. Please try again later.',
+  142: 'Too many incorrect attempts. Please request a new OTP.',
+  429: 'Too many requests. Please try again later.',
+};
+// After these codes the OTP session is no longer usable: the visitor must ask for a new OTP
+const RESTART_CODES = [134, 136, 142];
+const GENERIC_ERROR = 'Something went wrong. Please try again.';
+
+// What we keep between steps. It lives in memory only (the API asks us not to store the OTP
+// session or the verification token in the browser).
+const session = {
+  authId: '', // identifies the OTP session, used for resend and verify
+  token: '', // proof that the OTP was verified, used once to save the lead
+  leadRefId: '', // returned when the lead is saved, used to complete it
+};
+
+// An error that carries a message that is safe to show to the visitor.
+// `restart` is true when the visitor has to begin again from the first screen.
+// `done` is true when the request was in fact already submitted (nothing to show as an error).
+class FormError extends Error {
+  constructor(message, { restart = false, done = false } = {}) {
+    super(message);
+    this.restart = restart;
+    this.done = done;
+  }
 }
 
+// Loads the shared API helpers only when the visitor first needs them
+async function loadApi() {
+  const [urls, api, aem] = await Promise.all([
+    import('../applyloanform/loanformapiurls.js'),
+    import('../applyloanform/loanformapi.js'),
+    import('../../scripts/aem.js'),
+  ]);
+  const placeholders = await aem.fetchPlaceholders();
+  return { urls, placeholders, getAccessToken: api.getAccessToken };
+}
+
+// Sends a POST and returns { status, json }. The body is read even for HTTP 429 etc.
 async function post(url, token, body) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
   });
-  return response.json();
+  const json = await response.json().catch(() => ({}));
+  return { status: response.status, json };
 }
 
-const authIdOf = (json) => json?.authUniqueId || json?.AuthUniqueId;
+// Calls one of the three OTP APIs. Returns the response when StatusCode is 100,
+// otherwise throws a FormError with the right message.
+async function otpCall(urlName, body) {
+  const { urls, getAccessToken } = await loadApi();
+  const { status, json } = await post(urls[urlName], await getAccessToken(), body);
+  const code = Number(json?.returnResponse?.StatusCode ?? status);
+  if (code === 100) return json;
+  const restart = RESTART_CODES.includes(code);
+  throw new FormError(OTP_MESSAGES[code] || GENERIC_ERROR, { restart });
+}
 
 async function sendOtp(mobile) {
-  const { urls, getAccessToken } = await loadOtpApi();
-  const token = await getAccessToken();
-  const json = await post(urls.generateOTPURL, token, {
-    mobileno: mobile, source: SOURCE, productName: PRODUCT_NAME,
+  const json = await otpCall('generateOTPURL', {
+    mobileno: mobile, source: API_SOURCE, productName: API_PRODUCT, consent: true,
   });
-  const authId = authIdOf(json);
-  if (!authId) throw new Error('OTP was not sent');
-  sessionStorage.setItem('otpAuthId', authId);
+  session.authId = json.AuthUniqueId;
+  session.token = '';
+  session.leadRefId = '';
 }
 
 async function resendOtp() {
-  const { urls, getAccessToken } = await loadOtpApi();
-  const token = await getAccessToken();
-  const json = await post(urls.resendOTPUrl, token, {
-    authUniqueId: sessionStorage.getItem('otpAuthId'), source: SOURCE,
+  await otpCall('resendOTPUrl', {
+    authuniqueid: session.authId, source: API_SOURCE, productName: API_PRODUCT,
   });
-  const authId = authIdOf(json);
-  if (!authId) throw new Error('OTP was not resent');
-  sessionStorage.setItem('otpAuthId', authId);
 }
 
-// Returns true when the code is right
+// Checks the OTP. Throws when it is wrong; on success keeps the verification token.
 async function verifyOtp(code) {
-  const { urls, getAccessToken } = await loadOtpApi();
-  const token = await getAccessToken();
-  const json = await post(urls.verifyOTPURL, token, {
-    authUniqueId: sessionStorage.getItem('otpAuthId'), source: 'External', otp: code,
+  const json = await otpCall('verifyOTPURL', {
+    authuniqueid: session.authId, otp: code, source: API_SOURCE,
   });
-  return Number(json?.returnResponse?.StatusCode) === 100;
+  session.token = json.AuthUniqueId;
 }
 
-/*
- * PLACEHOLDER: the lead is NOT saved yet.
- * The existing lead API was built for the general loan form, and we do not yet know if it accepts
- * PAN, investment type, investment amount, state and city. When the API owner confirms the field
- * names, send `data` here (the name, mobile number and the details from screen 3).
- */
-async function saveLead(data) {
-  // eslint-disable-next-line no-console
-  console.info('LAS call-back form: lead not saved yet (placeholder)', Object.keys(data));
+// Calls a lead API (las-lead/create or las-lead/complete). Returns the response on success.
+// For these APIs the HTTP status and ReturnResponse.StatusCode are the same number.
+async function leadCall(placeholderName, body, handleCode) {
+  const { urls, placeholders, getAccessToken } = await loadApi();
+  const value = placeholders[placeholderName];
+  if (!value) throw new FormError(GENERIC_ERROR);
+  // The sheet can hold just the end of the address (for example "las-lead/create"). It is added
+  // to the same base address the OTP calls use. A full address (https://...) is used as it is.
+  const base = urls.generateOTPURL.replace(/generate-otp$/, '');
+  const url = value.startsWith('http') ? value : `${base}${value.replace(/^\//, '')}`;
+  const { status, json } = await post(url, await getAccessToken(), body);
+  const code = Number(json?.ReturnResponse?.StatusCode ?? status);
+  if (code === 200) return json;
+  // The API writes its 400 messages for the visitor, so they can be shown as they are
+  const errors = json?.ReturnResponse?.Errors;
+  if (code === 400 && errors?.length) throw new FormError(errors.join(' '));
+  throw handleCode(code);
+}
+
+// Step 2: saves the lead as "Partial" straight after the OTP is verified
+async function createLead(name, mobile) {
+  const tracking = {};
+  const params = new URLSearchParams(window.location.search);
+  TRACKING_KEYS.forEach((key) => { if (params.get(key)) tracking[key] = params.get(key); });
+
+  const json = await leadCall('lasleadcreateurl', {
+    authToken: session.token, name, mobileNo: mobile, ...tracking,
+  }, (code) => {
+    // The token is no longer usable after these codes, so the next try must verify again
+    if ([401, 403, 409].includes(code)) session.token = '';
+    if (code === 401) return new FormError('Your verification has expired. Please verify the OTP again.');
+    if (code === 403 || code === 409) return new FormError('Please start again and request a new OTP.', { restart: true });
+    return new FormError(GENERIC_ERROR);
+  });
+  session.leadRefId = json.LeadRefId;
+  // The token can be used only once
+  session.token = '';
+}
+
+// Step 3: adds the details and marks the lead "Complete".
+// Returns normally when the request is submitted (also when the API says it was submitted before).
+async function completeLead(data) {
+  try {
+    await leadCall('lasleadcompleteurl', {
+      leadRefId: session.leadRefId,
+      mobileNo: data.mobile,
+      pan: data.pan,
+      investmentType: data.investmentType,
+      investmentAmount: Number(data.investmentAmount),
+      loanRequired: Number(data.loanRequired),
+      state: data.state,
+      city: data.city,
+    }, (code) => {
+      if (code === 404) return new FormError('We could not find your request. Please start again.', { restart: true });
+      if (code === 409) return new FormError('', { done: true }); // already submitted
+      return new FormError(GENERIC_ERROR);
+    });
+  } catch (error) {
+    // Already submitted: the visitor still sees the thank-you screen
+    if (!error.done) throw error;
+  }
 }
 
 /* ---------- the four screens ---------- */
@@ -192,7 +297,7 @@ function buildContactScreen(go, state) {
       state.mobile = mobile.value;
       go('otp');
     } catch (error) {
-      message.textContent = 'We could not send the OTP. Please try again.';
+      message.textContent = error.message || 'We could not send the OTP. Please try again.';
     }
     button.disabled = false;
   });
@@ -200,11 +305,14 @@ function buildContactScreen(go, state) {
   form.addEventListener('show', () => {
     name.value = state.name || '';
     mobile.value = state.mobile || '';
+    // A message left by another screen, for example "Please start again"
+    message.textContent = state.notice || '';
+    state.notice = '';
   });
   return form;
 }
 
-function buildOtpScreen(go) {
+function buildOtpScreen(go, state) {
   const boxes = Array.from({ length: OTP_LENGTH }, (_, index) => el('input', {
     type: 'text',
     inputmode: 'numeric',
@@ -269,7 +377,12 @@ function buildOtpScreen(go) {
       await resendOtp();
       startCountdown();
     } catch (error) {
-      message.textContent = 'We could not resend the OTP. Please try again.';
+      if (error.restart) {
+        state.notice = error.message;
+        go('contact');
+        return;
+      }
+      message.textContent = error.message || 'We could not resend the OTP. Please try again.';
       resend.disabled = false;
     }
   });
@@ -286,10 +399,18 @@ function buildOtpScreen(go) {
     }
     verify.disabled = true;
     try {
-      if (await verifyOtp(code)) go('details');
-      else message.textContent = 'That OTP is not correct. Please try again.';
+      // If the OTP was verified but saving failed, the visitor can press the button again
+      // and only the saving is repeated (the token is still valid for about 5 minutes).
+      if (!session.token) await verifyOtp(code);
+      await createLead(state.name, state.mobile);
+      go('details');
     } catch (error) {
-      message.textContent = 'We could not verify the OTP. Please try again.';
+      if (error.restart) {
+        state.notice = error.message;
+        go('contact');
+      } else {
+        message.textContent = error.message || 'We could not verify the OTP. Please try again.';
+      }
     }
     verify.disabled = false;
   });
@@ -374,7 +495,7 @@ function buildDetailsScreen(go, state) {
     const results = [
       showError(pan, isPan(pan.value) ? '' : 'Please enter a valid PAN, for example ABCDE1234F.'),
       showError(amount, isAmount(amount.value) ? '' : 'Please enter the investment amount.'),
-      showError(loan, isAmount(loan.value) ? '' : 'Please enter the loan amount.'),
+      showError(loan, isLoanAmount(loan.value) ? '' : 'Loan amount must be between ₹50,000 and ₹30 Crore.'),
       showError(stateSelect, stateSelect.value ? '' : 'Please select your state.'),
       showError(city, city.value.trim() ? '' : 'Please enter your city.'),
     ];
@@ -383,7 +504,7 @@ function buildDetailsScreen(go, state) {
 
     button.disabled = true;
     try {
-      await saveLead({
+      await completeLead({
         name: state.name,
         mobile: state.mobile,
         pan: pan.value,
@@ -395,7 +516,12 @@ function buildDetailsScreen(go, state) {
       });
       go('thanks');
     } catch (error) {
-      message.textContent = 'We could not send your request. Please try again.';
+      if (error.restart) {
+        state.notice = error.message;
+        go('contact');
+      } else {
+        message.textContent = error.message || 'We could not send your request. Please try again.';
+      }
     }
     button.disabled = false;
   });
@@ -424,7 +550,7 @@ function buildThanksScreen(go, state) {
 
 // Builds the form, puts it in the card after the card text, and hides the fallback button.
 export default function mountForm(card) {
-  const state = { name: '', mobile: '' };
+  const state = { name: '', mobile: '', notice: '' };
   const screens = {};
   const wrapper = el('div', { class: 'las-form' });
 
@@ -449,7 +575,7 @@ export default function mountForm(card) {
 
   Object.assign(screens, {
     contact: buildContactScreen(go, state),
-    otp: buildOtpScreen(go),
+    otp: buildOtpScreen(go, state),
     details: buildDetailsScreen(go, state),
     thanks: buildThanksScreen(go, state),
   });

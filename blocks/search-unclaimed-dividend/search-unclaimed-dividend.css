@@ -645,6 +645,14 @@ main .section.iepf-claim > div {
   }
 }
 
+/* Phones: 8px side margin, like the search card */
+@media (width <= 480px) {
+  main .section.iepf-claim > div {
+    margin: 0 8px !important;
+    padding: 16px 12px;
+  }
+}
+
 /* Heading line (bold text) */
 .section.iepf-claim p strong {
   color: var(--black, #333);

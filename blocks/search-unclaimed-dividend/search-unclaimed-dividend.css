@@ -615,7 +615,23 @@
    Add the style "iepf-claim" to this section in AEM so these rules apply only here. */
 .section.iepf-claim {
   font-family: Nunito-Regular, sans-serif;
+  padding-bottom: 24px;
   padding-top: 24px;
+}
+
+/* The box: light grey border around the heading, text and button */
+.section.iepf-claim > div {
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  box-sizing: border-box;
+  padding: 24px 32px;
+}
+
+/* Smaller padding on phones so the text keeps its room */
+@media (width <= 599px) {
+  .section.iepf-claim > div {
+    padding: 16px;
+  }
 }
 
 /* Heading line (bold text) */

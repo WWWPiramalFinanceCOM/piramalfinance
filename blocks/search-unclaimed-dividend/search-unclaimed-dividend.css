@@ -619,18 +619,29 @@
   padding-top: 24px;
 }
 
-/* The box: light grey border around the heading, text and button */
-.section.iepf-claim > div {
-  border: 1px solid #ccc;
+/* The box: same design and width as the "Search Unclaimed Dividends" card above.
+   !important and the "main" prefix are needed because .section.page-container > div sets its own width and margin. */
+main .section.iepf-claim > div {
+  background-color: var(--white, #fff);
   border-radius: 16px;
+  box-shadow: 0 4px 12px rgb(51 51 51 / 8%);
   box-sizing: border-box;
-  padding: 24px 32px;
+  max-width: 1200px !important;
+  padding: 32px 40px;
 }
 
-/* Smaller padding on phones so the text keeps its room */
-@media (width <= 599px) {
-  .section.iepf-claim > div {
-    padding: 16px;
+/* Same breakpoints as the search card, so both boxes keep the same edges */
+@media (width <= 1024px) {
+  main .section.iepf-claim > div {
+    padding: 24px 32px;
+  }
+}
+
+@media (width <= 768px) {
+  main .section.iepf-claim > div {
+    border-radius: 12px;
+    margin: 0 16px !important;
+    padding: 20px 16px;
   }
 }
 

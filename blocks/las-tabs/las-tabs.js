@@ -22,9 +22,20 @@ export default function decorate(block) {
 
   const links = [...block.querySelectorAll('a[href^="#"]')];
 
-  // Pair each link with the heading it points to (skip links whose target is missing)
+  // Pair each link with the heading it points to (skip links whose target is missing).
+  // The first tab (Overview) falls back to the page title, so it still works when the title
+  // text changes and its id no longer matches the link. Clicking it scrolls to the top.
+  const pageTitle = document.querySelector('main h1');
   const targets = links
-    .map((link) => ({ link, target: document.getElementById(link.getAttribute('href').slice(1)) }))
+    .map((link, index) => {
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (target || index > 0 || !pageTitle) return { link, target };
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      return { link, target: pageTitle };
+    })
     .filter((item) => item.target);
 
   block.classList.add('las-tabs-ready');

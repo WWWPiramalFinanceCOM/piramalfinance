@@ -183,16 +183,36 @@
     line-height: 28px;
   }
 
+  /* Card label: on wide screens it also starts the second column when JavaScript is off (see below) */
   .las-intro:not(.las-intro-ready) > div:not(:first-child, :has(h2, p, ul)) {
+    max-width: 540px; /* the card is 540px wide, at the right edge, as with JavaScript */
+    margin-top: 0;
+    margin-left: auto;
     padding: 32px 32px 8px;
+    break-before: column;
   }
 
   .las-intro:not(.las-intro-ready) > div:has(ul) {
+    max-width: 540px;
+    margin-left: auto;
     padding: 0 32px 32px;
   }
 
   .las-intro-card {
     padding: 32px;
+  }
+
+  /* JavaScript off: text in the left column, card in the right column, as in the design.
+     The page is split into two CSS columns (so the card rows do not share heights with the text
+     rows) and the card label starts the second column. If the card label is removed, the card
+     simply follows the text in the first column. */
+  .las-intro:not(.las-intro-ready) {
+    columns: 2;
+    column-gap: 64px;
+  }
+
+  .las-intro:not(.las-intro-ready) > div {
+    break-inside: avoid;
   }
 
   /* After JavaScript: text column on the left, card on the right */

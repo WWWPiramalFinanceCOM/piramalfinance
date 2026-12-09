@@ -114,8 +114,11 @@
 /* 3. Title: black text, with the <em> part in orange.
    The site-wide rule ".section h1" in styles.css forces 40px / 700 with !important, so the
    size, weight and font below need !important too, otherwise the title does not match Figma.
-   ".section" in front makes this rule win over it whatever order the files load in. */
-.section .las-hero h1 {
+   ".section" in front makes this rule win over it whatever order the files load in.
+   ".section" is a class that JavaScript adds, so "main .las-hero h1" is listed too: it makes the
+   title look the same when JavaScript is off. */
+.section .las-hero h1,
+main .las-hero h1 {
   margin: 0;
   font-family: var(--las-font) !important;
   font-size: clamp(30px, 4.4vw, 48px) !important;
@@ -378,6 +381,54 @@
   }
 }
 
+/*
+ * Desktop with JavaScript off: text on the left, card on the right, as in the design.
+ * The block is split into two CSS columns (so the card rows do not share heights with the text
+ * rows) and the card heading (row 9) starts the second column. The primary button and the
+ * secondary link are floated so they stay side by side.
+ */
+@media (width >= 1000px) {
+  .las-hero:not(.las-hero-ready) {
+    display: block;
+    columns: 2;
+    column-gap: 64px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div {
+    break-inside: avoid;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(6),
+  .las-hero:not(.las-hero-ready) > div:nth-child(7) {
+    float: left;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(7) {
+    margin-top: 12px; /* centres the 24px link beside the 48px button */
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(8) {
+    clear: both;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(9) {
+    margin-top: 0;
+    break-before: column;
+  }
+
+  /* Card rows: keep the text margins inside each row (no gaps between the rows) and push the
+     card to the right edge, as in the design */
+  .las-hero:not(.las-hero-ready) > div:nth-child(n+9) {
+    display: flow-root;
+    margin-left: auto;
+  }
+
+  /* The text column is narrow here, so the stats stay 2 x 2 (as when the card is on the right) */
+  .las-hero:not(.las-hero-ready) > div:nth-child(5) ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Desktop with JavaScript: card sits to the right of the text */
 @media (width >= 1000px) {
   .las-hero.las-hero-ready {
@@ -437,7 +488,8 @@
     line-height: 18px;
   }
 
-  .section .las-hero h1 {
+  .section .las-hero h1,
+  main .las-hero h1 {
     font-size: 28px !important;
     line-height: 36px;
   }

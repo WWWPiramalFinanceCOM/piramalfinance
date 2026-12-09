@@ -88,11 +88,14 @@
   font-weight: 800;
 }
 
-/* Button */
+/* Button. The margin and the transparent border are the ones the site gives every a.button once
+   JavaScript runs, so the banner has the same spacing with JavaScript off */
 :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) a {
   display: inline-block;
   box-sizing: border-box;
+  margin: 16px 0;
   padding: 14px 32px;
+  border: 2px solid transparent;
   border-radius: 8px;
   background: var(--las-white);
   color: var(--las-orange);

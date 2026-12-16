@@ -21,6 +21,13 @@ const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const SLIDER_STEPS = 1000; // every slider moves from 0 to 1000
 
+// Loan limits (the page says "Loans are available from ₹50,000 to ₹50 Crore")
+const MIN_LIMIT = 50_000;
+const MAX_LIMIT = 50_00_00_000;
+// The most that can be typed for one type of security.
+// It is high enough for the limit to be able to reach MAX_LIMIT.
+const MAX_SECURITY_AMOUNT = 100_00_00_000;
+
 // Round to a tidy amount: nearest 1,000 under 10 lakh, 10,000 under 1 crore, else 1 lakh
 function roundAmount(amount) {
   let step = 1_00_000;
@@ -189,7 +196,7 @@ function setupEligibility(group) {
     const start = Number((li.querySelector('em')?.textContent || '').replace(/\D/g, ''));
     if (name && ltv) {
       securities.push({
-        name, note, ltv, value: Math.min(start, 10_00_00_000),
+        name, note, ltv, value: Math.min(start, MAX_SECURITY_AMOUNT),
       });
     }
   });
@@ -208,17 +215,21 @@ function setupEligibility(group) {
 
   function update() {
     const eligible = securities.map((s) => (s.value * s.ltv) / 100);
-    const limit = sum(eligible);
+    const total = sum(eligible);
+    // The limit is never below MIN_LIMIT or above MAX_LIMIT (nothing entered stays at zero)
+    const limit = total > 0 ? clamp(total, MIN_LIMIT, MAX_LIMIT) : 0;
+    // The amount against each security follows the limit, so the lines always add up to it
+    const scale = total > 0 ? limit / total : 0;
     bigNumber.textContent = formatRupees(limit);
     if (amounts[0]) amounts[0].textContent = formatRupees(sum(securities.map((s) => s.value)));
     eligible.forEach((value, index) => {
-      if (amounts[index + 1]) amounts[index + 1].textContent = formatRupees(value);
-      bar.children[index].style.width = limit ? `${(value / limit) * 100}%` : '0';
+      if (amounts[index + 1]) amounts[index + 1].textContent = formatRupees(value * scale);
+      bar.children[index].style.width = total ? `${(value / total) * 100}%` : '0';
     });
   }
 
   const control = amountControl({
-    min: 0, max: 10_00_00_000, maxTyped: 10_00_00_000, rangeLeft: '₹0', rangeRight: '₹10 Cr+',
+    min: 0, max: 10_00_00_000, maxTyped: MAX_SECURITY_AMOUNT, rangeLeft: '₹0', rangeRight: '₹10 Cr+ (type any amount)',
   });
   connectControls(securities, securities.map(() => control), list, 'las-calculator-limit', update);
   update();

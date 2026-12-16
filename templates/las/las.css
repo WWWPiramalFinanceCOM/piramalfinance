@@ -112,3 +112,11 @@ h3[id],
 .las [hidden] {
   display: none !important;
 }
+
+/* The same for JavaScript-off: an authored button with no link ("" or "#") is not shown.
+   (A #name that points nowhere can only be found by JavaScript, see las.js) */
+:is(.las-cards li, .las-rates, .las-eligibility) a:is([href=""], [href="#"], :not([href])),
+.las-rates p:has(> a:only-child:is([href=""], [href="#"], :not([href]))),
+.las-eligibility > div:has(a:is([href=""], [href="#"], :not([href]))):not(:has(h2, h3, ul)) {
+  display: none !important;
+}

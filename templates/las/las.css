@@ -107,3 +107,8 @@ h3[id],
 [class^="las-"] .icon {
   display: none;
 }
+
+/* A button hidden because its link is empty must stay hidden, whatever display the block gives it */
+.las [hidden] {
+  display: none !important;
+}

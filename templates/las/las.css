@@ -83,7 +83,8 @@
 /* Headings that the in-page tabs jump to should not hide behind the fixed header and sticky tab bar */
 h1[id],
 h2[id],
-h3[id] {
+h3[id],
+.las-hero[id] {
   scroll-margin-top: calc(var(--las-header-height) + 72px);
 }
 

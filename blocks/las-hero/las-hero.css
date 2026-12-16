@@ -445,7 +445,8 @@ main .las-hero h1 {
   .las-hero-ready > .las-hero-card {
     grid-column: 4;
     grid-row: 1 / span 7;
-    margin: 0 0 0 64px;
+    align-self: center; /* the card sits in the vertical middle of the text beside it */
+    margin: 0 0 24px 64px; /* the 24px balances the gap under the last text row, so the middle is exact */
   }
 
   /* Text next to the card must not run under it */

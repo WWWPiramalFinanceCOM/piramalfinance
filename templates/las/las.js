@@ -2,9 +2,97 @@
  * Loan Against Securities (LAS) page template.
  * Runs only on pages whose "template" metadata is "las" (see loadPage in scripts/scripts.js).
  */
+/*
+ * Structured data (JSON-LD) for search engines. It is built from the page itself, so the FAQ
+ * schema always matches the FAQs shown on the page. Three things are added:
+ *   - BreadcrumbList: Home > this page
+ *   - LoanOrCredit: the product facts below
+ *   - FAQPage: every question (Heading 3) and its answer in the FAQs block
+ */
+const LOAN = {
+  name: 'Piramal Finance Loan Against Securities',
+  alternateName: 'LAS',
+  interestRateFrom: 9.75, // % per year
+  minAmount: 50000, // Rs 50,000
+  maxAmount: 500000000, // Rs 50 Crore
+};
+// The Organization is described by the site-wide JSON-LD (metadata sheet), so we point to it
+const ORGANIZATION_ID = 'https://www.piramalfinance.com/#organization';
+
+const cleanText = (element) => element.textContent.replace(/\s+/g, ' ').trim();
+
+// Read the FAQs from the authored block: a Heading 3 is a question, what follows it is the answer
+function readFaqs(doc) {
+  const faqs = [];
+  doc.querySelectorAll('main .las-faqs h3').forEach((heading) => {
+    const answer = [];
+    for (let el = heading.nextElementSibling; el && el.tagName !== 'H3'; el = el.nextElementSibling) {
+      // A list is read item by item, so the words of two items never run together
+      const text = el.matches('ul, ol') ? [...el.querySelectorAll('li')].map(cleanText).join(' ') : cleanText(el);
+      if (text) answer.push(text);
+    }
+    if (cleanText(heading) && answer.length) {
+      faqs.push({ '@type': 'Question', name: cleanText(heading), acceptedAnswer: { '@type': 'Answer', text: answer.join(' ') } });
+    }
+  });
+  return faqs;
+}
+
+function addStructuredData(doc) {
+  // This page's own address, taken from the canonical link so it is right on every environment
+  const canonical = doc.querySelector('link[rel="canonical"]')?.href;
+  const pageUrl = canonical || `${window.location.origin}${window.location.pathname}`;
+  const { origin } = new URL(pageUrl);
+
+  // The breadcrumb text on the page: the first item is Home, the last is this page
+  const crumbs = [...doc.querySelectorAll('main .las-hero li')].slice(0, 3).map(cleanText);
+  const homeName = crumbs[0] || 'Home';
+  const pageName = (crumbs.length > 1 && crumbs[crumbs.length - 1]) || LOAN.name;
+
+  const graph = [
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem', position: 1, name: homeName, item: `${origin}/`,
+        },
+        {
+          '@type': 'ListItem', position: 2, name: pageName, item: pageUrl,
+        },
+      ],
+    },
+    {
+      '@type': ['FinancialProduct', 'LoanOrCredit'],
+      '@id': `${pageUrl}#product`,
+      name: LOAN.name,
+      alternateName: LOAN.alternateName,
+      url: pageUrl,
+      description: doc.querySelector('meta[name="description"]')?.content || undefined,
+      currency: 'INR',
+      provider: { '@id': ORGANIZATION_ID },
+      areaServed: { '@type': 'Country', name: 'India' },
+      interestRate: { '@type': 'QuantitativeValue', minValue: LOAN.interestRateFrom, unitText: 'percent per annum' },
+      amount: {
+        '@type': 'MonetaryAmount', currency: 'INR', minValue: LOAN.minAmount, maxValue: LOAN.maxAmount,
+      },
+    },
+  ];
+
+  const faqs = readFaqs(doc);
+  if (faqs.length) graph.push({ '@type': 'FAQPage', '@id': `${pageUrl}#faq`, mainEntity: faqs });
+
+  const script = doc.createElement('script');
+  script.type = 'application/ld+json';
+  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+  doc.head.append(script);
+}
+
 export default function decorate(doc) {
   // CSS in las.css is scoped to this class
   doc.body.classList.add('las');
+
+  addStructuredData(doc);
 
   // "Apply Now" buttons lower on the page take the visitor back to the first fold (the hero).
   // The hero gets the id "apply-now", so any link to #apply-now scrolls there.

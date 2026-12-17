@@ -37,7 +37,7 @@
 
 /* 1. Small label, 2. heading. The label sits close above the heading: it is pulled down to leave
    about 8px (the grid gap is 32px) */
-:is(.las-rates:not(.las-rates-ready) > div:first-child:not(:has(h2, p, ul)), .las-rates > .las-rates-label) {
+:is(.las-rates:not(.las-rates-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-rates > .las-rates-label) {
   margin-bottom: -24px;
   color: var(--las-orange);
   font-size: 14px;
@@ -57,32 +57,32 @@
 }
 
 /* 3. Orange banner: big rate, text, button */
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) {
   padding: 24px;
   border-radius: 16px;
   background: var(--las-orange);
   color: var(--las-white);
 }
 
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) > div {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) > div {
   display: grid;
   gap: 16px;
   align-items: center;
 }
 
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p {
   margin: 0;
   font-size: 16px;
   line-height: 24px;
 }
 
 /* Big rate, e.g. 9.75%* with "p.a. onwards" beside it */
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p:first-child {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p:first-child {
   font-size: 16px;
   font-weight: 800;
 }
 
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p:first-child strong {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p:first-child strong {
   font-size: 48px;
   line-height: 56px;
   font-weight: 800;
@@ -90,7 +90,7 @@
 
 /* Button. The margin and the transparent border are the ones the site gives every a.button once
    JavaScript runs, so the banner has the same spacing with JavaScript off */
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) a {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) a {
   display: inline-block;
   box-sizing: border-box;
   margin: 16px 0;
@@ -104,11 +104,11 @@
   text-decoration: none;
 }
 
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) a:hover {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) a:hover {
   text-decoration: underline;
 }
 
-:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) a:focus-visible {
+:is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) a:focus-visible {
   outline: 2px solid var(--las-white);
   outline-offset: 2px;
 }
@@ -123,7 +123,7 @@
   font-weight: 800;
 }
 
-.las-rates > div:has(ul) p {
+.las-rates > div:has(ul, table) p {
   margin: -8px 0 16px;
   color: var(--las-grey);
   font-size: 14px;
@@ -223,6 +223,95 @@
   color: var(--las-orange);
 }
 
+/*
+ * The same tables written as a real <table> (Insert table in the rich text editor). A list and a
+ * table look the same, so either can be authored. The first row is the column headings when it is a
+ * header row (<th>) or all bold. A row with a single cell is a group heading. A value in italic is
+ * the green pill, and a bold value is the orange highlight.
+ * (The rules below come after the list rules on purpose, so lint's specificity-order check is off.)
+ */
+/* stylelint-disable no-descending-specificity */
+.las-rates table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--las-rates-line);
+  border-radius: 12px;
+  background: var(--las-white);
+  color: var(--las-ink);
+  font-family: var(--las-font);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.las-rates th,
+.las-rates td {
+  padding: 16px 20px;
+  border-top: 1px solid var(--las-rates-line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.las-rates td:first-child:not(:only-child) {
+  width: 45%;
+}
+
+.las-rates tr:first-child > * {
+  border-top: 0;
+}
+
+/* Column headings */
+.las-rates :is(thead tr, tr:has(> th), tr:first-child:not(:has(> :not(:has(> strong:only-child))))) > * {
+  background: var(--las-rose);
+  color: #4d4d4d;
+  font-weight: 700;
+}
+
+.las-rates td strong {
+  font-weight: inherit;
+}
+
+/* Highlighted row: a bold value, orange (not in the column headings) */
+.las-rates tr:not(:first-child) td + td strong {
+  color: var(--las-orange);
+  font-weight: 700;
+}
+
+/* Green pill, e.g. Nil or No charges */
+.las-rates td em {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: var(--las-rates-green-bg);
+  color: var(--las-rates-green);
+  font-size: 12px;
+  line-height: 18px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Group heading row: a single cell with only italic text */
+.las-rates tr:has(> :only-child) {
+  background: var(--las-peach);
+}
+
+.las-rates tr > :only-child {
+  color: #365069;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.las-rates tr > :only-child em {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* stylelint-enable no-descending-specificity */
+
 @media (width >= 900px) {
   .las-rates {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -230,12 +319,12 @@
     padding: 60px 0;
   }
 
-  .las-rates > div:not(:has(ul)) {
+  .las-rates > div:not(:has(ul, table)) {
     grid-column: 1 / -1;
   }
 
   /* Grid gap is 40px here, so pull the label down further to keep about 8px */
-  :is(.las-rates:not(.las-rates-ready) > div:first-child:not(:has(h2, p, ul)), .las-rates > .las-rates-label) {
+  :is(.las-rates:not(.las-rates-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-rates > .las-rates-label) {
     margin-bottom: -32px;
   }
 
@@ -245,11 +334,11 @@
   }
 
   /* Banner: rate | text | button side by side */
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) {
     padding: 40px;
   }
 
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p:first-child strong {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p:first-child strong {
     font-size: 56px;
     line-height: 64px;
   }
@@ -257,7 +346,7 @@
 
 /* Below 1100px the banner stays stacked (rate, text, button) because the text column would be too narrow */
 @media (width >= 1100px) {
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) > div {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) > div {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 40px;
   }
@@ -274,7 +363,7 @@
     padding: 50px 0;
   }
 
-  :is(.las-rates:not(.las-rates-ready) > div:first-child:not(:has(h2, p, ul)), .las-rates > .las-rates-label) {
+  :is(.las-rates:not(.las-rates-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-rates > .las-rates-label) {
     margin-bottom: -16px;
     font-size: 12px;
     line-height: 18px;
@@ -286,17 +375,17 @@
   }
 
   /* Banner */
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) {
     padding: 30px 20px;
     background: #f26e24;
   }
 
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p {
     font-size: 14px;
     line-height: 22px;
   }
 
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p:first-child {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p:first-child {
     display: flex;
     align-items: flex-end;
     gap: 8px;
@@ -304,12 +393,12 @@
     line-height: 24px;
   }
 
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) p:first-child strong {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) p:first-child strong {
     font-size: 40px;
     line-height: 48px;
   }
 
-  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul)), .las-rates > .las-rates-banner) a {
+  :is(.las-rates:not(.las-rates-ready) > div:has(p):not(:has(h2, ul, table)), .las-rates > .las-rates-banner) a {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -321,7 +410,7 @@
   }
 
   /* Tables: 32px apart, smaller headings and notes */
-  .las-rates > div:has(ul) ~ div:has(ul) {
+  .las-rates > div:has(ul, table) ~ div:has(ul, table) {
     margin-top: 8px;
   }
 
@@ -330,7 +419,7 @@
     line-height: 28px;
   }
 
-  .las-rates > div:has(ul) p {
+  .las-rates > div:has(ul, table) p {
     margin: -12px 0 16px;
     font-size: 12px;
     line-height: 18px;
@@ -346,11 +435,11 @@
     line-height: 22px;
   }
 
-  .las-rates > div:has(ul):not(div:has(ul) ~ div) li {
+  .las-rates > div:has(ul, table):not(div:has(ul, table) ~ div) li {
     grid-template-columns: 113px minmax(0, 1fr);
   }
 
-  .las-rates > div:has(ul) ~ div:has(ul) li {
+  .las-rates > div:has(ul, table) ~ div:has(ul, table) li {
     grid-template-columns: minmax(0, 1fr) 89px;
   }
 
@@ -369,4 +458,33 @@
     grid-column: 1 / -1;
     line-height: 18px;
   }
+
+  /* stylelint-disable no-descending-specificity */
+
+  /* Real tables: the same smaller text and column widths as the lists above */
+  .las-rates th,
+  .las-rates td {
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .las-rates > div:has(table):not(div:has(table) ~ div) td:first-child:not(:only-child) {
+    width: 141px;
+  }
+
+  .las-rates > div:has(table) ~ div:has(table) td:last-child:not(:only-child) {
+    width: 117px;
+  }
+
+  .las-rates td em {
+    line-height: 16px;
+  }
+
+  .las-rates tr > :only-child {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  /* stylelint-enable no-descending-specificity */
 }

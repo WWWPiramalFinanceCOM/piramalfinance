@@ -99,3 +99,11 @@ main > div:has(.las-tabs) {
     line-height: 22px;
   }
 }
+
+/* Phones: even the shortest tab ("FAQs") is at least 48px wide to tap */
+@media (width < 600px) {
+  .las-tabs a {
+    min-width: 48px;
+    text-align: center;
+  }
+}

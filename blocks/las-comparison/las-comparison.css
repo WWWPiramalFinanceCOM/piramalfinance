@@ -29,8 +29,8 @@
 }
 
 /* 1. Small label, 2. heading, 3. intro text */
-:is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul)), .las-comparison > .las-comparison-label) p,
-:is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul)), .las-comparison > .las-comparison-label) > div:not(:has(p)) {
+:is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-comparison > .las-comparison-label) p,
+:is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-comparison > .las-comparison-label) > div:not(:has(p)) {
   margin: 0 0 8px;
   color: var(--las-orange);
   font-size: 12px;
@@ -49,8 +49,8 @@
   font-weight: 800;
 }
 
-:is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) p,
-:is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
+:is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul, table)), .las-comparison > .las-comparison-intro) p,
+:is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul, table)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
   margin: 0;
   color: var(--las-grey);
   font-size: 16px;
@@ -58,7 +58,7 @@
 }
 
 /* 4. The table (phones) */
-.las-comparison.las-comparison > div:has(ul) > div {
+.las-comparison.las-comparison > div:has(ul, table) > div {
   margin-top: 24px;
   overflow: hidden;
   border-radius: 12px;
@@ -170,14 +170,132 @@
   background-image: url("icons/cross.svg");
 }
 
+/*
+ * The same comparison written as a real <table> (Insert table in the rich text editor). Columns:
+ * factor | Loan Against Securities | Selling. The first row is the header row. It looks the same as
+ * the list above: on phones each row is a card (factor on top, the two answers side by side), and
+ * from 900px it is a three-column table.
+ */
+/* stylelint-disable no-descending-specificity */
+.las-comparison table,
+.las-comparison tbody {
+  display: block;
+  width: 100%;
+  border: 0;
+  font-family: var(--las-font);
+}
+
+.las-comparison tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.las-comparison tr,
+.las-comparison th,
+.las-comparison td {
+  font-family: inherit;
+}
+
+.las-comparison th,
+.las-comparison td {
+  margin: 0;
+  padding: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Factor (first column) */
+.las-comparison td:first-child,
+.las-comparison th:first-child {
+  grid-column: 1 / -1;
+  padding: 14px 12px 4px;
+  color: var(--las-ink);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.las-comparison td strong {
+  font-weight: inherit;
+}
+
+/* The two answers */
+.las-comparison td:not(:first-child),
+.las-comparison th:not(:first-child) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--las-input-border);
+  color: #20303f;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.las-comparison td:nth-child(2),
+.las-comparison th:nth-child(2) {
+  background: var(--las-peach);
+}
+
+.las-comparison td:nth-child(3),
+.las-comparison th:nth-child(3) {
+  border-left: 0;
+}
+
+/* Header row: just the two column headings, no "Factor" on phones */
+.las-comparison tr:first-child {
+  border-bottom: 1px solid var(--las-input-border);
+  background: var(--las-rose);
+}
+
+.las-comparison tr:first-child > :first-child {
+  display: none;
+}
+
+.las-comparison tr:first-child > :not(:first-child) {
+  border: 0;
+  color: #565656;
+  font-weight: 700;
+}
+
+.las-comparison tr:first-child > :nth-child(2) {
+  background: var(--las-orange);
+  color: var(--las-white);
+}
+
+/* Tick (Loan Against Securities) or cross (Selling): written :check: / :cross:, or by default on
+   rows 3 to 9 when the table has no marks at all (same as the list) */
+.las-comparison:not(:has(.icon)) tr:nth-child(n+3):nth-child(-n+9) > :is(td:nth-child(2), td:nth-child(3))::before,
+.las-comparison td:is(:has(.icon-check), :has(.icon-cross))::before {
+  content: "";
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: center / auto no-repeat;
+}
+
+.las-comparison:not(:has(.icon)) tr:nth-child(n+3):nth-child(-n+9) > td:nth-child(2)::before,
+.las-comparison td:has(.icon-check)::before {
+  background-color: #e6f6ec;
+  background-image: url("icons/check.svg");
+}
+
+.las-comparison:not(:has(.icon)) tr:nth-child(n+3):nth-child(-n+9) > td:nth-child(3)::before,
+.las-comparison td:has(.icon-cross)::before {
+  background-color: var(--las-rose);
+  background-image: url("icons/cross.svg");
+}
+/* stylelint-enable no-descending-specificity */
+
 /* Wide screens: a three-column table (factor | LAS | Selling) that scrolls sideways if too narrow */
 @media (width >= 900px) {
   .las-comparison {
     padding: 40px 0;
   }
 
-  :is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul)), .las-comparison > .las-comparison-label) p,
-  :is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul)), .las-comparison > .las-comparison-label) > div:not(:has(p)) {
+  :is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-comparison > .las-comparison-label) p,
+  :is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul, table)), .las-comparison > .las-comparison-label) > div:not(:has(p)) {
     font-size: 14px;
     line-height: 20px;
   }
@@ -187,12 +305,12 @@
     line-height: 34px;
   }
 
-  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) p,
-  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
+  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul, table)), .las-comparison > .las-comparison-intro) p,
+  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul, table)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
     line-height: 26px;
   }
 
-  .las-comparison.las-comparison > div:has(ul) > div {
+  .las-comparison.las-comparison > div:has(ul, table) > div {
     margin-top: 32px;
     overflow-x: auto;
     border: 1px solid var(--las-input-border);
@@ -236,6 +354,73 @@
   .las-comparison.las-comparison > div:has(ul) > div > ul > li:first-child {
     border-bottom: 1px solid var(--las-input-border);
   }
+
+  /* The table as a real <table>: back to table layout, factor | LAS | Selling */
+  /* stylelint-disable no-descending-specificity */
+  .las-comparison table {
+    display: table;
+    min-width: 760px;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .las-comparison tbody {
+    display: table-row-group;
+  }
+
+  .las-comparison tr {
+    display: table-row;
+    border-bottom: 1px solid var(--las-input-border);
+  }
+
+  .las-comparison tr:last-child {
+    border-bottom: 0;
+  }
+
+  .las-comparison td,
+  .las-comparison th {
+    display: table-cell;
+    padding: 16px 24px;
+    border: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .las-comparison td:first-child,
+  .las-comparison th:first-child {
+    width: 240px;
+    padding: 16px 24px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .las-comparison td:not(:first-child),
+  .las-comparison th:not(:first-child) {
+    display: table-cell;
+    border: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .las-comparison tr:first-child > :first-child {
+    display: table-cell;
+    color: #565656;
+  }
+
+  /* A table cell cannot be a flex row, so the tick/cross hangs in the cell's left padding */
+  .las-comparison:not(:has(.icon)) tr:nth-child(n+3):nth-child(-n+9) > :is(td:nth-child(2), td:nth-child(3)),
+  .las-comparison td:is(:has(.icon-check), :has(.icon-cross)) {
+    position: relative;
+    padding-left: 54px;
+  }
+
+  .las-comparison:not(:has(.icon)) tr:nth-child(n+3):nth-child(-n+9) > :is(td:nth-child(2), td:nth-child(3))::before,
+  .las-comparison td:is(:has(.icon-check), :has(.icon-cross))::before {
+    position: absolute;
+    top: 18px;
+    left: 24px;
+  }
+  /* stylelint-enable no-descending-specificity */
 }
 
 @media (width >= 900px) {
@@ -248,13 +433,13 @@
     line-height: 40px;
   }
 
-  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) p,
-  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
+  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul, table)), .las-comparison > .las-comparison-intro) p,
+  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul, table)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
     font-size: 20px;
     line-height: 28px;
   }
 
-  .las-comparison.las-comparison > div:has(ul) > div {
+  .las-comparison.las-comparison > div:has(ul, table) > div {
     margin-top: 40px;
   }
 }

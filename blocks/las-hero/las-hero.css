@@ -905,3 +905,28 @@ main .las-hero h1 {
     font-size: 14px;
   }
 }
+
+/* Phones: tap targets of at least 48px (the "Check eligibility" link and the consent line of the form) */
+@media (width < 600px) {
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(7), .las-hero > .las-hero-r-secondary) a {
+    min-height: 48px;
+  }
+
+  .las-form-consent {
+    align-items: center;
+  }
+
+  .las-form-consent input {
+    flex-basis: 24px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+
+  /* Tapping the text also ticks the box, so the whole text area is the tap target */
+  .las-form-consent label {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+  }
+}

@@ -120,3 +120,68 @@ h3[id],
 .las-eligibility > div:has(a:is([href=""], [href="#"], :not([href]))):not(:has(h2, h3, ul)) {
   display: none !important;
 }
+
+/*
+ * Sticky bar on phones: "Call Me Back" and "Apply Now" stay at the bottom of the screen.
+ * It is added by las.js and only shows while the hero button and the call-back card are off screen.
+ */
+.las-sticky-bar {
+  display: none;
+}
+
+@media (width < 768px) {
+  .las-sticky-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    gap: 12px;
+    padding: 12px var(--las-gutter);
+    background: var(--las-white);
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 12%);
+    transform: translateY(110%);
+    transition: transform 0.25s ease;
+  }
+
+  .las-sticky-bar.las-sticky-bar-visible {
+    transform: translateY(0);
+  }
+
+  .las-sticky-bar a {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 2px solid var(--las-orange);
+    border-radius: 8px;
+    background: var(--las-orange);
+    color: var(--las-white);
+    font-family: var(--las-font);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* "Call Me Back" is the quieter of the two */
+  .las-sticky-bar a:first-child {
+    background: var(--las-white);
+    color: var(--las-orange);
+  }
+
+  /* Keep the last lines of the page (and the footer) from hiding behind the bar */
+  .las {
+    padding-bottom: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .las-sticky-bar {
+    transition: none;
+  }
+}

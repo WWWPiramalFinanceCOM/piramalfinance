@@ -88,11 +88,63 @@ function addStructuredData(doc) {
   doc.head.append(script);
 }
 
+/*
+ * Sticky bar for phones: "Call Me Back" (to the call-back card) and "Apply Now"
+ * (to the first fold).
+ * It slides in once the hero's Apply Now button has scrolled away, and slides out again while the
+ * call-back card is on screen, because the form itself is then in view. CSS (las.css) shows it on
+ * phones only.
+ */
+const STICKY_CALL_TEXT = 'Call Me Back';
+const STICKY_APPLY_TEXT = 'Apply Now';
+
+function addStickyBar(doc) {
+  const cardHeading = doc.querySelector('main .las-hero h2[id]');
+  if (!cardHeading) return; // no call-back card authored, so nothing to scroll to
+
+  const bar = doc.createElement('div');
+  bar.className = 'las-sticky-bar';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Quick actions');
+  [[STICKY_CALL_TEXT, `#${cardHeading.id}`], [STICKY_APPLY_TEXT, '#apply-now']].forEach(([text, href]) => {
+    const link = doc.createElement('a');
+    link.href = href;
+    link.textContent = text;
+    bar.append(link);
+  });
+  doc.body.append(bar);
+
+  // The bar shows while neither the hero's Apply Now button nor the call-back card is on screen.
+  // They are looked up each time, because the hero block builds the card a little after this runs.
+  const isOnScreen = (element) => {
+    if (!element) return false;
+    const { top, bottom } = element.getBoundingClientRect();
+    return bottom > 0 && top < window.innerHeight;
+  };
+  let waiting = false;
+  const update = () => {
+    waiting = false;
+    const applyButton = doc.querySelector('main .las-hero-r-primary a, main .las-hero a');
+    const card = doc.querySelector('main .las-hero-card');
+    bar.classList.toggle('las-sticky-bar-visible', !isOnScreen(applyButton) && !isOnScreen(card));
+  };
+  const onScroll = () => {
+    if (waiting) return;
+    waiting = true;
+    window.requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', onScroll);
+  update();
+}
+
 export default function decorate(doc) {
   // CSS in las.css is scoped to this class
   doc.body.classList.add('las');
 
   addStructuredData(doc);
+  addStickyBar(doc);
 
   // "Apply Now" buttons lower on the page take the visitor back to the first fold (the hero).
   // The hero gets the id "apply-now", so any link to #apply-now scrolls there.

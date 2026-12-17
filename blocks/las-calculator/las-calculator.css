@@ -914,6 +914,16 @@ main > div:has(.las-calculator) {
   .las-calculator-tab {
     flex: 1 1 auto;
   }
+
+  /* Phones: the amount boxes and sliders are at least 48px tall to tap */
+  .las-calculator-amount {
+    align-items: flex-end; /* the number stays just above its underline in the taller box */
+    min-height: 48px;
+  }
+
+  .las-calculator-slider {
+    height: 48px;
+  }
 }
 
 /*
@@ -947,14 +957,3 @@ main > div:has(.las-calculator) {
   border-color: var(--las-orange);
 }
 
-/* Phones: the amount boxes and sliders are at least 48px tall to tap */
-@media (width < 600px) {
-  .las-calculator-amount {
-    align-items: flex-end; /* the number stays just above its underline in the taller box */
-    min-height: 48px;
-  }
-
-  .las-calculator-slider {
-    height: 48px;
-  }
-}

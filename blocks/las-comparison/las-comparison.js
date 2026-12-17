@@ -11,7 +11,7 @@ export default function decorate(block) {
   const rows = [...block.children];
   const headingIndex = rows.findIndex((row) => row.querySelector('h2'));
   rows.forEach((row, index) => {
-    if (row.querySelector('h2, ul, table')) return;
+    if (row.querySelector('h2, ul')) return;
     row.classList.add(index < headingIndex ? 'las-comparison-label' : 'las-comparison-intro');
   });
   block.classList.add('las-comparison-ready');

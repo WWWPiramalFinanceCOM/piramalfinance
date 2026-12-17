@@ -97,13 +97,8 @@ main > div:has(.las-tabs) {
     padding: 14px 0 12px;
     font-size: 14px;
     line-height: 22px;
-  }
-}
-
-/* Phones: even the shortest tab ("FAQs") is at least 48px wide to tap */
-@media (width < 600px) {
-  .las-tabs a {
-    min-width: 48px;
+    min-width: 48px; /* even the shortest tab ("FAQs") is at least 48px wide to tap */
     text-align: center;
   }
 }
+

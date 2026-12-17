@@ -173,7 +173,7 @@
 /* Wide screens: a three-column table (factor | LAS | Selling) that scrolls sideways if too narrow */
 @media (width >= 900px) {
   .las-comparison {
-    padding: 40px 0;
+    padding: 60px 0;
   }
 
   :is(.las-comparison:not(.las-comparison-ready) > div:first-child:not(:has(h2, p, ul)), .las-comparison > .las-comparison-label) p,
@@ -183,17 +183,18 @@
   }
 
   .las-comparison h2 {
-    font-size: 26px;
-    line-height: 34px;
+    font-size: 32px;
+    line-height: 40px;
   }
 
   :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) p,
   :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
-    line-height: 26px;
+    font-size: 20px;
+    line-height: 28px;
   }
 
   .las-comparison.las-comparison > div:has(ul) > div {
-    margin-top: 32px;
+    margin-top: 40px;
     overflow-x: auto;
     border: 1px solid var(--las-input-border);
   }
@@ -238,23 +239,3 @@
   }
 }
 
-@media (width >= 900px) {
-  .las-comparison {
-    padding: 60px 0;
-  }
-
-  .las-comparison h2 {
-    font-size: 32px;
-    line-height: 40px;
-  }
-
-  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) p,
-  :is(.las-comparison:not(.las-comparison-ready) > div:not(:first-child, :has(h2, p, ul)), .las-comparison > .las-comparison-intro) > div:not(:has(p)) {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .las-comparison.las-comparison > div:has(ul) > div {
-    margin-top: 40px;
-  }
-}

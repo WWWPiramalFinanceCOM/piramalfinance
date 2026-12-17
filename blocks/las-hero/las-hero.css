@@ -223,7 +223,6 @@ main .las-hero h1 {
   background-image: url("icons/rupee.svg");
 }
 
-
 /* 6. Primary button, 7. secondary link */
 :is(.las-hero:not(.las-hero-roles) > div:nth-child(6), .las-hero > .las-hero-r-primary) a {
   display: inline-flex;
@@ -381,208 +380,10 @@ main .las-hero h1 {
   }
 }
 
-/*
- * Desktop with JavaScript off: text on the left, card on the right, as in the design.
- * The block is split into two CSS columns (so the card rows do not share heights with the text
- * rows) and the card heading (row 9) starts the second column. The primary button and the
- * secondary link are floated so they stay side by side.
- */
-@media (width >= 1000px) {
-  .las-hero:not(.las-hero-ready) {
-    display: block;
-    columns: 2;
-    column-gap: 64px;
-  }
-
-  .las-hero:not(.las-hero-ready) > div {
-    break-inside: avoid;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(6),
-  .las-hero:not(.las-hero-ready) > div:nth-child(7) {
-    float: left;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(7) {
-    margin-top: 12px; /* centres the 24px link beside the 48px button */
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(8) {
-    clear: both;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(9) {
-    margin-top: 0;
-    break-before: column;
-  }
-
-  /* Card rows: keep the text margins inside each row (no gaps between the rows) and push the
-     card to the right edge, as in the design */
-  .las-hero:not(.las-hero-ready) > div:nth-child(n+9) {
-    display: flow-root;
-    margin-left: auto;
-  }
-
-  /* The text column is narrow here, so the stats stay 2 x 2 (as when the card is on the right) */
-  .las-hero:not(.las-hero-ready) > div:nth-child(5) ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Desktop with JavaScript: card sits to the right of the text */
-@media (width >= 1000px) {
-  .las-hero.las-hero-ready {
-    grid-template-columns: auto auto minmax(0, 1fr) 500px;
-  }
-
-  .las-hero-ready > div:not(.las-hero-card) {
-    grid-column: 1 / 4;
-  }
-
-  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(6), .las-hero-ready > .las-hero-r-primary) { grid-column: 1; }
-  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(7), .las-hero-ready > .las-hero-r-secondary) { grid-column: 2; }
-
-  .las-hero-ready > .las-hero-card {
-    grid-column: 4;
-    grid-row: 1 / span 7;
-    align-self: center; /* the card sits in the vertical middle of the text beside it */
-    margin: 0 0 24px 64px; /* the 24px balances the gap under the last text row, so the middle is exact */
-  }
-
-  /* Text next to the card must not run under it */
-  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(4), .las-hero-ready > .las-hero-r-intro) p,
-  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(4), .las-hero-ready > .las-hero-r-intro) > div:not(:has(p)) {
-    font-size: 20px;
-  }
-}
-
 /* With the card on the right the text column is narrow below 1280px, so the stats stay 2 x 2 (as on phones) */
 @media (1000px <= width < 1280px) {
   :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(5), .las-hero-ready > .las-hero-r-stats) ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/*
- * Phones (under 600px): the smaller sizes from the mobile design. Wider screens keep the styles above.
- * The breadcrumb is a little higher, the stats are small 30px-icon cards in two columns, the buttons
- * and link are 14px, and the highlights are a vertical list.
- */
-@media (width < 600px) {
-  .las-hero {
-    padding-top: 14px;
-    padding-bottom: 50px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(1), .las-hero > .las-hero-r-breadcrumb) {
-    margin-bottom: 28px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(1), .las-hero > .las-hero-r-breadcrumb) ul {
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(2), .las-hero > .las-hero-r-tag) p,
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(2), .las-hero > .las-hero-r-tag) > div:not(:has(p)) {
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  .section .las-hero h1,
-  main .las-hero h1 {
-    font-size: 28px !important;
-    line-height: 36px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(4), .las-hero > .las-hero-r-intro) p,
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(4), .las-hero > .las-hero-r-intro) > div:not(:has(p)) {
-    font-size: 16px;
-    line-height: 24px;
-  }
-
-  /* Stats: two columns, smaller cards */
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) ul {
-    gap: 12px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) li {
-    padding: 14px;
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) strong {
-    font-size: 18px;
-    line-height: 24px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) li::before {
-    width: 30px;
-    height: 30px;
-    background-size: 16px;
-  }
-
-  /* Buttons */
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(6), .las-hero > .las-hero-r-primary) {
-    margin-right: 20px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(6), .las-hero > .las-hero-r-primary) a,
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(7), .las-hero > .las-hero-r-secondary) a {
-    font-size: 14px;
-    line-height: 22px;
-  }
-
-  /* Highlights: a vertical list */
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(8), .las-hero > .las-hero-r-highlights) ul {
-    flex-flow: column nowrap;
-    gap: 16px;
-  }
-
-  :is(.las-hero:not(.las-hero-roles) > div:nth-child(8), .las-hero > .las-hero-r-highlights) li {
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  /* The card below: 20px padding, smaller heading and button */
-  .las-hero:not(.las-hero-ready) > div:nth-child(n+9) {
-    padding-right: 20px;
-    padding-left: 20px;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(9) {
-    margin-top: 8px;
-    padding-top: 20px;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(11) {
-    padding-bottom: 20px;
-  }
-
-  .las-hero-card {
-    margin-top: 8px;
-    padding: 20px;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(9) :is(h2, h3, p),
-  .las-hero-card > .las-hero-r-cardheading :is(h2, h3, p) {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(10) p,
-  .las-hero:not(.las-hero-ready) > div:nth-child(10) > div:not(:has(p)),
-  .las-hero-card > .las-hero-r-cardtext p,
-  .las-hero-card > .las-hero-r-cardtext > div:not(:has(p)) {
-    font-size: 12px;
-    line-height: 18px;
-  }
-
-  .las-hero:not(.las-hero-ready) > div:nth-child(11) a,
-  .las-hero-card > .las-hero-r-cardbutton a {
-    font-size: 14px;
-    line-height: 22px;
   }
 }
 
@@ -885,8 +686,80 @@ main .las-hero h1 {
   }
 }
 
-/* Desktop card is narrow and uses smaller type, so the form does too */
+/* Desktop (1000px and up): text and card side by side. The card is narrow, so the form uses smaller type */
 @media (width >= 1000px) {
+  /* With JavaScript the text rows run across the first three columns, the card takes the fourth */
+  .las-hero-ready > div:not(.las-hero-card) {
+    grid-column: 1 / 4;
+  }
+
+  /*
+   * Desktop with JavaScript off: text on the left, card on the right, as in the design.
+   * The block is split into two CSS columns (so the card rows do not share heights with the text
+   * rows) and the card heading (row 9) starts the second column. The primary button and the
+   * secondary link are floated so they stay side by side.
+   */
+  .las-hero:not(.las-hero-ready) {
+    display: block;
+    columns: 2;
+    column-gap: 64px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div {
+    break-inside: avoid;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(6),
+  .las-hero:not(.las-hero-ready) > div:nth-child(7) {
+    float: left;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(7) {
+    margin-top: 12px; /* centres the 24px link beside the 48px button */
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(8) {
+    clear: both;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(9) {
+    margin-top: 0;
+    break-before: column;
+  }
+
+  /* Card rows: keep the text margins inside each row (no gaps between the rows) and push the
+     card to the right edge, as in the design */
+  .las-hero:not(.las-hero-ready) > div:nth-child(n+9) {
+    display: flow-root;
+    margin-left: auto;
+  }
+
+  /* The text column is narrow here, so the stats stay 2 x 2 (as when the card is on the right) */
+  .las-hero:not(.las-hero-ready) > div:nth-child(5) ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Desktop with JavaScript: card sits to the right of the text */
+  .las-hero.las-hero-ready {
+    grid-template-columns: auto auto minmax(0, 1fr) 500px;
+  }
+
+  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(6), .las-hero-ready > .las-hero-r-primary) { grid-column: 1; }
+  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(7), .las-hero-ready > .las-hero-r-secondary) { grid-column: 2; }
+
+  .las-hero-ready > .las-hero-card {
+    grid-column: 4;
+    grid-row: 1 / span 7;
+    align-self: center; /* the card sits in the vertical middle of the text beside it */
+    margin: 0 0 24px 64px; /* the 24px balances the gap under the last text row, so the middle is exact */
+  }
+
+  /* Text next to the card must not run under it */
+  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(4), .las-hero-ready > .las-hero-r-intro) p,
+  :is(.las-hero-ready:not(.las-hero-roles) > div:nth-child(4), .las-hero-ready > .las-hero-r-intro) > div:not(:has(p)) {
+    font-size: 20px;
+  }
+
   .las-form input[type="text"],
   .las-form input[type="tel"],
   .las-form select {
@@ -908,6 +781,127 @@ main .las-hero h1 {
 
 /* Phones: tap targets of at least 48px (the "Check eligibility" link and the consent line of the form) */
 @media (width < 600px) {
+  /*
+   * Phones (under 600px): the smaller sizes from the mobile design. Wider screens keep the styles above.
+   * The breadcrumb is a little higher, the stats are small 30px-icon cards in two columns, the buttons
+   * and link are 14px, and the highlights are a vertical list.
+   */
+  .las-hero {
+    padding-top: 14px;
+    padding-bottom: 50px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(1), .las-hero > .las-hero-r-breadcrumb) {
+    margin-bottom: 28px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(1), .las-hero > .las-hero-r-breadcrumb) ul {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(2), .las-hero > .las-hero-r-tag) p,
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(2), .las-hero > .las-hero-r-tag) > div:not(:has(p)) {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .section .las-hero h1,
+  main .las-hero h1 {
+    font-size: 28px !important;
+    line-height: 36px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(4), .las-hero > .las-hero-r-intro) p,
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(4), .las-hero > .las-hero-r-intro) > div:not(:has(p)) {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* Stats: two columns, smaller cards */
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) ul {
+    gap: 12px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) li {
+    padding: 14px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) strong {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(5), .las-hero > .las-hero-r-stats) li::before {
+    width: 30px;
+    height: 30px;
+    background-size: 16px;
+  }
+
+  /* Buttons */
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(6), .las-hero > .las-hero-r-primary) {
+    margin-right: 20px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(6), .las-hero > .las-hero-r-primary) a,
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(7), .las-hero > .las-hero-r-secondary) a {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  /* Highlights: a vertical list */
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(8), .las-hero > .las-hero-r-highlights) ul {
+    flex-flow: column nowrap;
+    gap: 16px;
+  }
+
+  :is(.las-hero:not(.las-hero-roles) > div:nth-child(8), .las-hero > .las-hero-r-highlights) li {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  /* The card below: 20px padding, smaller heading and button */
+  .las-hero:not(.las-hero-ready) > div:nth-child(n+9) {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(9) {
+    margin-top: 8px;
+    padding-top: 20px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(11) {
+    padding-bottom: 20px;
+  }
+
+  .las-hero-card {
+    margin-top: 8px;
+    padding: 20px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(9) :is(h2, h3, p),
+  .las-hero-card > .las-hero-r-cardheading :is(h2, h3, p) {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(10) p,
+  .las-hero:not(.las-hero-ready) > div:nth-child(10) > div:not(:has(p)),
+  .las-hero-card > .las-hero-r-cardtext p,
+  .las-hero-card > .las-hero-r-cardtext > div:not(:has(p)) {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .las-hero:not(.las-hero-ready) > div:nth-child(11) a,
+  .las-hero-card > .las-hero-r-cardbutton a {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
   :is(.las-hero:not(.las-hero-roles) > div:nth-child(7), .las-hero > .las-hero-r-secondary) a {
     min-height: 48px;
   }

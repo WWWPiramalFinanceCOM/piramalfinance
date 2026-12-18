@@ -582,149 +582,6 @@ main > div:has(.las-calculator) {
   display: none;
 }
 
-/*
- * ---- "Interest cost" tab: its own look ----
- * A grey tab bar with a white pill and orange title, rounded input boxes, a thicker slider with a
- * ring handle, and a dark navy result panel. It applies while this tab is selected (data-tab="1"); the tab bar is the same for both tabs.
- */
-.las-calculator-card-interest {
-  gap: 0;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 16px 0 16px 16px;
-}
-
-.las-calculator-card-interest > div:nth-child(1) {
-  padding: 24px 20px;
-}
-
-.las-calculator-card-interest .las-calculator-input-title {
-  color: #3b4658;
-  font-size: 16px;
-  line-height: 24px;
-}
-
-.las-calculator-card-interest .las-calculator-input-ltv {
-  display: none;
-}
-
-/* Rounded boxes with the value on the right */
-.las-calculator-card-interest .las-calculator-amount {
-  flex: 0 0 160px;
-  justify-content: space-between;
-  width: 160px;
-  padding: 10px 16px;
-  border: 2px solid #e1e5ea;
-  border-radius: 14px;
-  background: var(--las-white);
-}
-
-.las-calculator-card-interest .las-calculator-amount input {
-  text-align: right;
-}
-
-.las-calculator-card-interest .las-calculator-amount:focus-within {
-  border-color: var(--las-orange);
-}
-
-.las-calculator-card-interest .las-calculator-prefix {
-  color: #4a5568;
-}
-
-/* Thicker slider: an 8px track and a ring handle (orange ring, white middle) */
-.las-calculator-card-interest .las-calculator-slider::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 8px;
-  background: linear-gradient(to right, #e8704a var(--fill), #e2e6ea var(--fill));
-}
-
-.las-calculator-card-interest .las-calculator-slider::-moz-range-track {
-  height: 8px;
-  border-radius: 8px;
-  background: #e2e6ea;
-}
-
-.las-calculator-card-interest .las-calculator-slider::-moz-range-progress {
-  height: 8px;
-  border-radius: 8px;
-  background: #e8704a;
-}
-
-.las-calculator-card-interest .las-calculator-slider::-webkit-slider-thumb {
-  width: 26px;
-  height: 26px;
-  margin-top: -9px;
-  border: 7px solid #e8704a;
-}
-
-.las-calculator-card-interest .las-calculator-slider::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
-  border: 7px solid #e8704a;
-}
-
-.las-calculator-card-interest .las-calculator-range {
-  color: #6b7685;
-}
-
-/* The dark result panel fills the right side of the card, edge to edge */
-.las-calculator-card-interest .las-calculator-panel {
-  padding: 24px 20px;
-  border-radius: 0;
-  background: linear-gradient(160deg, #3b4e68, #2a394d);
-  color: var(--las-white);
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) p:first-child {
-  color: rgb(255 255 255 / 85%);
-  font-weight: 700;
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) p:nth-child(2),
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) p:nth-child(2) strong {
-  color: var(--las-white);
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) ul {
-  border-top: 1px solid rgb(255 255 255 / 18%);
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) li {
-  border-bottom-color: rgb(255 255 255 / 18%);
-  color: #dfe6ee;
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) li em {
-  color: var(--las-white);
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(1) > div > p:last-child:not(:nth-child(-n+2)) {
-  color: #b9c4d0;
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(2) a {
-  background: #e8704a;
-  box-shadow: 0 8px 20px rgb(232 112 74 / 35%);
-}
-
-/* JavaScript off: the same dark panel for tab 2's result and button rows */
-.las-calculator:not(.las-calculator-ready) > div:is(:nth-child(10), :nth-child(11)) {
-  background: linear-gradient(160deg, #3b4e68, #2a394d);
-  color: var(--las-white);
-}
-
-.las-calculator:not(.las-calculator-ready) > div:nth-child(10) :is(p:first-child, p:nth-child(2), p:nth-child(2) strong, li, li em) {
-  color: var(--las-white);
-}
-
-.las-calculator:not(.las-calculator-ready) > div:nth-child(10) li {
-  border-bottom-color: rgb(255 255 255 / 18%);
-}
-
-.las-calculator:not(.las-calculator-ready) > div:nth-child(10) > div > p:last-child:not(:nth-child(-n+2)) {
-  color: #b9c4d0;
-}
-
 /* Wide screens: the white card has the inputs on the left and the green panel on the right */
 @media (width >= 900px) {
   .las-calculator {
@@ -858,51 +715,12 @@ main > div:has(.las-calculator) {
   .las-calculator:not(.las-calculator-ready) > div:is(:nth-child(7), :nth-child(11)) {
     padding: 0 32px 32px;
   }
-
-  /* "Interest cost": inputs on the left, the dark panel filling the right side */
-  .las-calculator-card-interest {
-    gap: 0;
-    align-items: stretch;
-    padding: 0;
-  }
-
-  .las-calculator-card-interest > div:nth-child(1) {
-    padding: 40px;
-  }
-
-  .las-calculator-card-interest .las-calculator-input-title {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .las-calculator-card-interest .las-calculator-amount {
-    flex-basis: 260px;
-    width: 260px;
-  }
-
-  .las-calculator-card-interest .las-calculator-panel {
-    padding: 40px;
-  }
-
-  .las-calculator-card-interest .las-calculator-panel > div:nth-child(1) p:first-child {
-    font-size: 18px;
-    line-height: 26px;
-  }
-
-  .las-calculator-card-interest .las-calculator-panel > div:nth-child(1) p:nth-child(2) {
-    font-size: 56px;
-    line-height: 64px;
-  }
 }
 
 /* Side by side (inputs left, result right) only from 1200px; below that the result sits under the inputs */
 @media (width >= 1200px) {
   .las-calculator-card {
     grid-template-columns: minmax(0, 1fr) 500px;
-  }
-
-  .las-calculator-card-interest {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 }
 
@@ -935,10 +753,6 @@ main > div:has(.las-calculator) {
 .las-calculator-panel > div:nth-child(2) a:is(:hover, :focus) {
   background: var(--las-calc-orange-hover);
   color: var(--las-white);
-}
-
-.las-calculator-card-interest .las-calculator-panel > div:nth-child(2) a:is(:hover, :focus) {
-  background: #d9603c;
 }
 
 .las-calculator-tab:focus {

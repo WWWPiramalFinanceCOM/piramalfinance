@@ -252,7 +252,6 @@ function setupInterest(group) {
   const [amount, days, rate] = items;
 
   const { card, list } = buildCard([inputsRow, resultRow, group[3]]);
-  card.classList.add('las-calculator-card-interest'); // this tab has its own look (dark result panel)
   resultRow.firstElementChild.querySelector(':scope > p:nth-child(2)')?.setAttribute('aria-live', 'polite');
 
   function update() {

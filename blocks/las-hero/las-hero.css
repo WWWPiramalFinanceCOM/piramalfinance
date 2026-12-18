@@ -334,6 +334,13 @@ main .las-hero h1 {
   box-shadow: 0 8px 12px rgb(51 51 51 / 12%);
 }
 
+/* The card is centred when the screen is wider than the card (600px to 999px). Only the sides are
+   set here, so the spacing above and below stays as the row rule gives it. */
+.las-hero > .las-hero-card {
+  margin-right: auto;
+  margin-left: auto;
+}
+
 /* Card heading, text and fallback button (same look in both modes) */
 .las-hero:not(.las-hero-ready) > div:nth-child(9) :is(h2, h3, p),
 .las-hero-card > .las-hero-r-cardheading :is(h2, h3, p) {

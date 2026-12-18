@@ -436,9 +436,11 @@ main .las-hero h1 {
   min-width: 0;
 }
 
+/* Field labels (Name, Mobile Number...): Nunito bold, grey as in the design (14px here, 12px from 1000px) */
 .las-form-field label,
 .las-form-label {
-  color: var(--las-blue);
+  color: var(--las-grey);
+  font-family: var(--las-font);
   font-size: 14px;
   line-height: 20px;
   font-weight: 700;

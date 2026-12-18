@@ -75,9 +75,12 @@ main > div:has(.las-calculator) {
   line-height: 24px;
 }
 
-/* 4. The tab: a white tab with a round "selected" mark in front of the title */
+/* 4. The tab: a white tab with a round "selected" mark in front of the title.
+   Both tabs are the same width, half the card as in the design. On a narrow phone half the card is
+   too small for "Eligible loan limit" on one line, so the tab is never narrower than 184px. */
 .las-calculator:not(.las-calculator-ready) > div:is(:nth-child(4), :nth-child(8)) {
   justify-self: start;
+  width: max(50%, 184px);
 }
 
 .las-calculator:not(.las-calculator-ready) > div:is(:nth-child(4), :nth-child(8)) > div {

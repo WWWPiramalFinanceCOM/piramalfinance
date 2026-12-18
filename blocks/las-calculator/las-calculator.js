@@ -229,7 +229,7 @@ function setupEligibility(group) {
   }
 
   const control = amountControl({
-    min: 0, max: 10_00_00_000, maxTyped: MAX_SECURITY_AMOUNT, rangeLeft: '₹0', rangeRight: '₹10 Cr+ (type any amount)',
+    min: 0, max: 10_00_00_000, maxTyped: MAX_SECURITY_AMOUNT, rangeLeft: '₹0', rangeRight: '₹10 Cr+',
   });
   connectControls(securities, securities.map(() => control), list, 'las-calculator-limit', update);
   update();
@@ -264,7 +264,7 @@ function setupInterest(group) {
 
   const controls = [
     amountControl({
-      min: 50_000, max: 5_00_00_000, maxTyped: 100_00_00_000, rangeLeft: '₹50,000', rangeRight: '₹5 Cr+ (type any amount)',
+      min: 50_000, max: 5_00_00_000, maxTyped: 100_00_00_000, rangeLeft: '₹50,000', rangeRight: '₹5 Cr+',
     }),
     daysControl,
     rateControl,

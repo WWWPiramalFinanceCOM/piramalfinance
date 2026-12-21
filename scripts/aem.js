@@ -863,6 +863,17 @@ function decorateBlocks(main) {
  * @returns {Promise}
  */
 async function loadHeader(header) {
+    // A header that is already in the page (rendered on the server) is used as it is:
+    // header.js then only adds behaviour. decorateBlock is not called on it because it
+    // would run decorateButtons over the finished menu and turn its links into buttons.
+    const rendered = header.querySelector(':scope > .header');
+    if (rendered) {
+        rendered.classList.add('block');
+        rendered.dataset.blockName = 'header';
+        rendered.dataset.blockStatus = 'initialized';
+        header.classList.add('header-wrapper');
+        return loadBlock(rendered);
+    }
     const headerBlock = buildBlock('header', '');
     header.append(headerBlock);
     decorateBlock(headerBlock);

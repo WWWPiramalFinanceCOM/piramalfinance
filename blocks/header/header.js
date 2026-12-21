@@ -245,6 +245,24 @@ function moveExistingCustomerLinks(nav, loginNav) {
 }
 
 /**
+ * MARKUP step for the Login dropdown: adds the chevron button next to "Login".
+ * No listeners here, so the same markup can be produced on the server.
+ * @param {Element} loginNav The Login top-level list item
+ */
+function buildLoginMarkup(loginNav) {
+  if (!loginNav || !loginNav.querySelector(':scope > ul > li') || loginNav.querySelector('.login-arrow')) return;
+  loginNav.classList.add('login-drop');
+  const arrow = document.createElement('span');
+  arrow.className = 'login-arrow';
+  arrow.setAttribute('role', 'button');
+  arrow.tabIndex = 0;
+  arrow.setAttribute('aria-label', 'Show login options');
+  arrow.setAttribute('aria-haspopup', 'true');
+  arrow.setAttribute('aria-expanded', 'false');
+  (loginNav.querySelector(':scope > p > a') || loginNav.querySelector(':scope > p') || loginNav).append(arrow);
+}
+
+/**
  * Login: the button keeps its original behaviour (click on "Login" follows the Login link).
  * Desktop: hovering opens the dropdown of Existing Customers links.
  * Any device: the chevron next to Login toggles it (this is how touch devices open it).
@@ -258,17 +276,8 @@ function setupLoginDropdown(loginNav, navSections, onClick) {
     onClick();
     navlogin(targetObject.pageName);
   });
-  if (!loginNav.querySelector(':scope > ul > li')) return;
-  loginNav.classList.add('login-drop');
-
-  const arrow = document.createElement('span');
-  arrow.className = 'login-arrow';
-  arrow.setAttribute('role', 'button');
-  arrow.tabIndex = 0;
-  arrow.setAttribute('aria-label', 'Show login options');
-  arrow.setAttribute('aria-haspopup', 'true');
-  arrow.setAttribute('aria-expanded', 'false');
-  (loginNav.querySelector(':scope > p > a') || loginNav.querySelector(':scope > p') || loginNav).append(arrow);
+  const arrow = loginNav.querySelector('.login-arrow');
+  if (!arrow) return;
 
   const setOpen = (open) => {
     if (isDesktop.matches && open) toggleAllNavSections(navSections); // collapse the other menus first
@@ -447,15 +456,159 @@ function buildMobileMenu(menu) {
 }
 
 /**
- * decorates the header, mainly the nav
- * @param {Element} block The header block element
+ * MARKUP step for the desktop menu: classes, attributes and layout hints only, no listeners.
+ * Everything here is the same for every screen size, so the result can be produced on the server.
+ * @param {Element} navSections The .nav-sections element
+ * @param {Element} loginNav The Login top-level list item
  */
-export default async function decorate(block) {
-  const path = getMetadata('nav') || '/nav';
-  if (path.endsWith('/nav')) {
-    document.querySelector('header').classList.add('primary');
+function buildDesktopMarkup(navSections, loginNav) {
+  // top-level items that open a dropdown
+  navSections
+    .querySelectorAll(':scope .default-content-wrapper > ul > li:has(ul)')
+    .forEach((navSection) => {
+      if (navSection === loginNav) return; // Login has its own dropdown markup
+      wrapListUE(navSection);
+      if (navSection.querySelector('ul')) {
+        navSection.classList.add('nav-drop');
+        // reachable with the Tab key, so :focus-within can open it when JavaScript is off
+        // (header.js removes these again on small screens, where the desktop list is not used)
+        navSection.setAttribute('role', 'button');
+        navSection.setAttribute('tabindex', '0');
+      }
+    });
+  // link rows are plain links in the desktop bar, not buttons
+  navSections.querySelectorAll('.button-container').forEach((buttonContainer) => {
+    buttonContainer.classList.remove('button-container');
+    buttonContainer.querySelector('.button').classList.remove('button');
+  });
+  // number of columns in each mega-menu (the CSS reads --nav-cols on desktop)
+  navSections
+    .querySelectorAll(':scope .default-content-wrapper > ul >li:has(ul li)')
+    .forEach((navSection) => {
+      if (!navSection.querySelector(':scope >ul >li >ul >li')) return;
+      const columns = navSection.querySelector('ul').children.length;
+      navSection.querySelector('ul').style.setProperty('--nav-cols', Math.min(columns, 4));
+    });
+  // third-level items that have a fourth level open on click (desktop dropdown)
+  navSections.querySelectorAll(':scope .default-content-wrapper > ul > li > ul > li > ul > li:has(> ul)').forEach((nestedItem) => {
+    nestedItem.classList.add('nav-nested-toggle');
+    nestedItem.setAttribute('aria-expanded', 'false');
+    const clickableEl = nestedItem.querySelector(':scope > p') || nestedItem.querySelector(':scope > a');
+    if (clickableEl) clickableEl.style.cursor = 'pointer';
+  });
+}
+
+/**
+ * MARKUP step for the mobile / tablet menu. Built once, together with the rest of the header,
+ * so every link is in the page from the start (the CSS shows it only on small screens).
+ * @param {Element} navBrand The .nav-brand element, the menu is placed inside it
+ * @param {Element} source Copy of the authored /nav list (taken before the desktop markup changed it)
+ */
+async function buildMobileMarkup(navBrand, source) {
+  let mobNav = source;
+  if (!mobNav) {
+    // only fall back to the old mobilenav page if /nav has no menu list
+    if (!getMetadata('mobilenav')) return;
+    const mobFragment = await loadFragment(getMetadata('mobilenav'));
+    mobNav = mobFragment.querySelector('.default-content-wrapper');
+  } else {
+    buildMobileMenu(mobNav); // /nav copy: reshape it for mobile
   }
-  // const fragment = await loadFragment(path);
+  if (!mobNav) return;
+  // "Existing Customers" lives only under the Login dropdown, same as desktop
+  mobNav.querySelectorAll('li').forEach((li) => {
+    if (/^existing\s+customers?$/i.test(getDirectTextContent(li).replace(/\s+/g, ' ').trim())) li.remove();
+  });
+  mobNav.classList.add('desk-dp-none');
+  navBrand.prepend(mobNav);
+  mobNav.querySelectorAll(':scope > ul > li').forEach((navSection) => wrapListUE(navSection));
+  // every row that has a submenu starts closed
+  mobNav.querySelectorAll('li:has(> ul)').forEach((liWithUl) => {
+    liWithUl.querySelector(':scope > ul').setAttribute('aria-expanded', 'false');
+    liWithUl.setAttribute('aria-expanded', 'false');
+    if (liWithUl.closest('ul > li > ul > li > ul')) liWithUl.classList.add('mob-nested-toggle');
+    const clickableEl = liWithUl.querySelector(':scope > p') || liWithUl.querySelector(':scope > a');
+    if (clickableEl) clickableEl.style.cursor = 'pointer';
+  });
+}
+
+/**
+ * BEHAVIOUR step for the mobile / tablet menu: tap a row to open or close its submenu.
+ * @param {Element} mobNav The mobile menu built by buildMobileMarkup
+ */
+function setupMobileBehaviour(mobNav) {
+  if (!mobNav) return;
+  mobNav.querySelectorAll('li:has(> ul)').forEach((liWithUl) => {
+    const nestedUl = liWithUl.querySelector(':scope > ul');
+    const clickableEl = liWithUl.querySelector(':scope > p') || liWithUl.querySelector(':scope > a');
+    if (!clickableEl) return;
+    clickableEl.addEventListener('click', (evt) => {
+      // a row with a submenu opens on tap, even when its text is a link
+      evt.preventDefault();
+      const expanded = nestedUl.getAttribute('aria-expanded') === 'true';
+
+      // Calculate proper height including nested content
+      if (!expanded) {
+        // First set to auto to get the full height
+        nestedUl.style.maxHeight = 'none';
+        const fullHeight = nestedUl.scrollHeight;
+        nestedUl.style.maxHeight = '0px';
+        // Force reflow
+        nestedUl.offsetHeight; // eslint-disable-line no-unused-expressions
+        nestedUl.style.maxHeight = `${fullHeight}px`;
+      } else {
+        nestedUl.style.maxHeight = '0px';
+      }
+
+      nestedUl.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      liWithUl.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      clickableEl.classList.toggle('navlist-dropdown');
+
+      // Update parent ul heights when nested items expand/collapse
+      let parentUl = liWithUl.closest('ul');
+      while (parentUl && parentUl.hasAttribute('aria-expanded')) {
+        if (parentUl.getAttribute('aria-expanded') === 'true') {
+          parentUl.style.maxHeight = 'none';
+        }
+        parentUl = parentUl.parentElement?.closest('ul');
+      }
+
+      try {
+        const click_text = clickableEl.textContent.trim();
+        const menu_category = liWithUl.closest('ul')?.closest('li')?.querySelector('p')?.textContent.trim() || '';
+        targetObject.ctaPosition = 'Hamburger';
+        headerInteraction(click_text, menu_category, targetObject.ctaPosition, targetObject.pageName);
+      } catch (error) {
+        console.warn(error);
+      }
+    });
+  });
+
+  // Track clicks on leaf submenu links (e.g. "Construction Loan") in mobile nav
+  mobNav.addEventListener('click', (e) => {
+    const anchor = e.target.closest('a');
+    if (!anchor) return;
+    const leafLi = anchor.closest('li');
+    if (!leafLi || leafLi.querySelector(':scope > ul')) return; // handled by the row click instead
+    try {
+      const click_text = anchor.textContent.trim();
+      const menu_category = leafLi.closest('ul')?.closest('li')?.querySelector('p')?.textContent.trim() || '';
+      targetObject.ctaPosition = 'Hamburger';
+      headerInteraction(click_text, menu_category, targetObject.ctaPosition, targetObject.pageName);
+    } catch (error) {
+      console.warn(error);
+    }
+  });
+}
+
+/**
+ * MARKUP: builds the whole header (logo, desktop menu, mobile menu, Login, hamburger button)
+ * from the /nav fragment. No listeners are added here. When the header is already in the page
+ * (rendered on the server) this step is skipped and decorate() only adds behaviour.
+ * @param {Element} block The header block element
+ * @param {string} path Path of the nav fragment
+ */
+async function buildHeaderMarkup(block, path) {
   const headerEl = block.parentElement;
   const inlined = headerEl.firstElementChild !== block;
   let fragment;
@@ -470,7 +623,6 @@ export default async function decorate(block) {
   } else {
     fragment = await loadFragment(path);
   }
-  block.classList.add('dp-none');
   // decorate nav DOM
   const nav = document.createElement('nav');
   nav.id = 'nav';
@@ -478,11 +630,9 @@ export default async function decorate(block) {
   if (path.includes('/neeyat/')) {
     block.classList.remove('header');
     block.classList.add('header-neeyat-nav');
-    // return block;
   }
 
-  const classes = ['brand', 'sections', 'tools'];
-  classes.forEach((c, i) => {
+  ['brand', 'sections', 'tools'].forEach((c, i) => {
     const section = nav.children[i];
     if (section) section.classList.add(`nav-${c}`);
   });
@@ -491,13 +641,12 @@ export default async function decorate(block) {
   const navtools = nav.querySelector('.nav-tools');
 
   const a = document.createElement('a');
-  const image = navBrand.querySelector('picture');
-  a.append(image);
+  a.append(navBrand.querySelector('picture'));
   a.setAttribute('href', '/');
   navBrand.append(a);
   autoLinkLangPath(a);
   navBrand.replaceChild(a, navBrand.firstElementChild);
-  let loginFlag = true;
+
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) fixAuthorLinks(navSections);
   // One menu for desktop and mobile: copy the authored /nav list before the desktop
@@ -508,14 +657,65 @@ export default async function decorate(block) {
     const loginNav = topItems[topItems.length - 1];
     moveExistingCustomerLinks(nav, loginNav);
     if (loginNav?.querySelector('ul')) wrapListUE(loginNav);
+    buildLoginMarkup(loginNav);
+    buildDesktopMarkup(navSections, loginNav);
+  }
+  await buildMobileMarkup(navBrand, mobileMenuSource);
+
+  // hamburger button for mobile
+  const hamburger = document.createElement('div');
+  hamburger.classList.add('nav-hamburger');
+  // the checkbox opens the menu when JavaScript is off (header-noscript.css); it stays hidden otherwise
+  hamburger.innerHTML = `<input type="checkbox" class="nav-toggle" aria-label="Open navigation" aria-controls="nav">
+    <button type="button" aria-controls="nav" aria-label="Open navigation">
+      <span class="nav-hamburger-icon"></span>
+    </button>`;
+  nav.prepend(hamburger);
+  nav.setAttribute('aria-expanded', 'false');
+
+  const navWrapper = document.createElement('div');
+  navWrapper.className = 'nav-wrapper';
+  navWrapper.append(nav);
+  block.append(navWrapper);
+
+  const mobileLogo = a.cloneNode(true);
+  mobileLogo.classList.add('mobile-logo');
+  navSections?.querySelector('.default-content-wrapper')?.prepend(mobileLogo);
+
+  try {
+    // highlight the current site section in the tools bar
+    navtools.querySelectorAll('li')[getMetadata('category-type') === 'retails-finance' ? 0 : 1].classList.add('active');
+  } catch (error) {
+    console.warn(error);
+  }
+}
+
+/**
+ * decorates the header, mainly the nav
+ * @param {Element} block The header block element
+ */
+export default async function decorate(block) {
+  const path = getMetadata('nav') || '/nav';
+  if (path.endsWith('/nav')) {
+    document.querySelector('header').classList.add('primary');
+  }
+  block.classList.add('dp-none');
+  // MARKUP: skipped when the header is already in the page (rendered on the server)
+  if (!block.querySelector('nav#nav')) await buildHeaderMarkup(block, path);
+
+  // BEHAVIOUR: everything below only adds listeners to the markup that is in the page
+  const nav = block.querySelector('nav#nav');
+  const navWrapper = nav.closest('.nav-wrapper');
+  const navSections = nav.querySelector('.nav-sections');
+  let loginFlag = true;
+  if (navSections) {
+    const topItems = navSections.querySelectorAll(':scope .default-content-wrapper > ul > li');
+    const loginNav = topItems[topItems.length - 1];
+    // ---- BEHAVIOUR: hover, click and analytics on top of that markup ----
     setupLoginDropdown(loginNav, navSections, () => { loginFlag = false; });
     navSections
-      .querySelectorAll(':scope .default-content-wrapper > ul > li:has(ul)')
+      .querySelectorAll(':scope .default-content-wrapper > ul > li.nav-drop')
       .forEach((navSection) => {
-        // Login has its own hover/click handling (setupLoginDropdown)
-        if (navSection === loginNav) return;
-        wrapListUE(navSection);
-        if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
         navSection.addEventListener('mouseenter', (e) => {
           // debugger;
           if (isDesktop.matches) {
@@ -584,47 +784,17 @@ export default async function decorate(block) {
           }
         });
       });
-    navSections.querySelectorAll('.button-container').forEach((buttonContainer) => {
-      buttonContainer.classList.remove('button-container');
-      buttonContainer.querySelector('.button').classList.remove('button');
-    });
-  }
-
-  try {
-    if (isDesktop.matches) {
-      navSections
-        .querySelectorAll(':scope .default-content-wrapper > ul >li:has(ul li)')
-        .forEach((navSection) => {
-          if (navSection?.querySelector(':scope >ul >li >ul >li')) {
-            const ul = navSection.querySelector('ul');
-            // const subul = ul.querySelectorAll(":scope >li");
-            const liLenght = ul.children.length;
-            if (liLenght < 5) {
-              ul.style.gridTemplateColumns = `repeat(${liLenght}, minmax(0, 1fr))`;
-            } else {
-              ul.style.gridTemplateColumns = `repeat(4, minmax(0, 1fr))`;
-            }
-          }
-        });
-    }
-  } catch (error) {
-    console.log(error);
   }
 
   // Setup nested expandable items in desktop dropdown
   function setupNestedToggle(navSections) {
     if (!isDesktop.matches) return;
 
-    // Find all third-level items that have nested ul (4th level)
-    navSections.querySelectorAll(':scope .default-content-wrapper > ul > li > ul > li > ul > li:has(> ul)').forEach((nestedItem) => {
-      // Add class for stylingse
-      nestedItem.classList.add('nav-nested-toggle');
-      nestedItem.setAttribute('aria-expanded', 'false');
-
+    // the .nav-nested-toggle classes and aria-expanded come from buildDesktopMarkup
+    navSections.querySelectorAll('.nav-nested-toggle').forEach((nestedItem) => {
       // Get the clickable element (p or a)
       const clickableEl = nestedItem.querySelector(':scope > p') || nestedItem.querySelector(':scope > a');
       if (clickableEl) {
-        clickableEl.style.cursor = 'pointer';
         clickableEl.addEventListener('click', (e) => {
           // Prevent navigation if it's the toggle trigger
           if (nestedItem.querySelector(':scope > ul')) {
@@ -696,140 +866,13 @@ export default async function decorate(block) {
     observer.observe(navDrop, { attributes: true });
   });
 
-  // hamburger for mobile
-  const hamburger = document.createElement('div');
-  hamburger.classList.add('nav-hamburger');
-  hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Open navigation">
-      <span class="nav-hamburger-icon"></span>
-    </button>`;
-  let mobFragment = null;
-  hamburger.addEventListener('click', async (e) => {
-    if (!mobFragment) {
-      // Use the /nav menu; only fall back to the old mobilenav page if /nav has no menu list
-      let mobNav = mobileMenuSource;
-      if (!mobNav) {
-        mobFragment = await loadFragment(getMetadata('mobilenav'));
-        mobNav = mobFragment.querySelector('.default-content-wrapper');
-      } else {
-        buildMobileMenu(mobNav); // /nav copy: reshape it for mobile
-      }
-      mobFragment = mobNav;
-      // "Existing Customers" lives only under the Login dropdown, same as desktop
-      mobNav.querySelectorAll('li').forEach((li) => {
-        if (/^existing\s+customers?$/i.test(getDirectTextContent(li).replace(/\s+/g, ' ').trim())) li.remove();
-      });
-      mobNav.classList.add('desk-dp-none');
-      navBrand.prepend(mobNav);
-      // navSections.prepend(mobFragment.lastElementChild.lastElementChild);
-      mobNav.querySelectorAll(':scope > ul > li').forEach((navSection) => {
-        wrapListUE(navSection);
-      });
+  // hamburger button: opens and closes the menu; the mobile menu itself is already in the page
+  nav.querySelector('.nav-hamburger')?.addEventListener('click', () => toggleMenu(nav, navSections));
+  setupMobileBehaviour(nav.querySelector('.nav-brand > .desk-dp-none'));
 
-      // Function to setup nested expandable items recursively
-      function setupMobileNestedToggle(parentEl) {
-        // Find all li elements that have a ul child (at any level)
-        parentEl.querySelectorAll('li:has(> ul)').forEach((liWithUl) => {
-          const nestedUl = liWithUl.querySelector(':scope > ul');
-          if (!nestedUl) return;
-
-          // Mark as expandable
-          nestedUl.setAttribute('aria-expanded', 'false');
-          liWithUl.setAttribute('aria-expanded', 'false');
-
-          // Add class to identify nested toggle items
-          if (liWithUl.closest('ul > li > ul > li > ul')) {
-            liWithUl.classList.add('mob-nested-toggle');
-          }
-
-          // Get the clickable element (p or a or direct text)
-          let clickableEl = liWithUl.querySelector(':scope > p') || liWithUl.querySelector(':scope > a');
-
-          if (clickableEl) {
-            clickableEl.style.cursor = 'pointer';
-
-            // Remove existing listeners to avoid duplicates
-            const newClickableEl = clickableEl.cloneNode(true);
-            clickableEl.parentNode.replaceChild(newClickableEl, clickableEl);
-            clickableEl = newClickableEl;
-
-            clickableEl.addEventListener('click', (evt) => {
-              // evt.preventDefault();
-              // evt.stopPropagation();
-              // a row with a submenu opens on tap, even when its text is a link
-              evt.preventDefault();
-              const expanded = nestedUl.getAttribute('aria-expanded') === 'true';
-
-              // Calculate proper height including nested content
-              if (!expanded) {
-                // First set to auto to get the full height
-                nestedUl.style.maxHeight = 'none';
-                const fullHeight = nestedUl.scrollHeight;
-                nestedUl.style.maxHeight = '0px';
-                // Force reflow
-                nestedUl.offsetHeight; // eslint-disable-line no-unused-expressions
-                nestedUl.style.maxHeight = `${fullHeight}px`;
-              } else {
-                nestedUl.style.maxHeight = '0px';
-              }
-
-              nestedUl.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-              liWithUl.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-              clickableEl.classList.toggle('navlist-dropdown');
-
-              // Update parent ul heights when nested items expand/collapse
-              let parentUl = liWithUl.closest('ul');
-              while (parentUl && parentUl.hasAttribute('aria-expanded')) {
-                if (parentUl.getAttribute('aria-expanded') === 'true') {
-                  parentUl.style.maxHeight = 'none';
-                }
-                parentUl = parentUl.parentElement?.closest('ul');
-              }
-
-              try {
-                const click_text = clickableEl.textContent.trim();
-                const menu_category = liWithUl.closest('ul')?.closest('li')?.querySelector('p')?.textContent.trim() || '';
-                targetObject.ctaPosition = 'Hamburger';
-                headerInteraction(click_text, menu_category, targetObject.ctaPosition, targetObject.pageName);
-              } catch (error) {
-                console.warn(error);
-              }
-            });
-          }
-        });
-      }
-
-      // Setup nested toggle for all levels in mobile nav
-      setupMobileNestedToggle(mobNav);
-
-      // Track clicks on leaf submenu links (e.g. "Construction Loan") in mobile nav
-      mobNav.addEventListener('click', (e) => {
-        const anchor = e.target.closest('a');
-        if (!anchor) return;
-        const leafLi = anchor.closest('li');
-        if (!leafLi || leafLi.querySelector(':scope > ul')) return; // handled by nested-toggle click instead
-        try {
-          const click_text = anchor.textContent.trim();
-          const menu_category = leafLi.closest('ul')?.closest('li')?.querySelector('p')?.textContent.trim() || '';
-          targetObject.ctaPosition = 'Hamburger';
-          headerInteraction(click_text, menu_category, targetObject.ctaPosition, targetObject.pageName);
-        } catch (error) {
-          console.warn(error);
-        }
-      });
-    }
-    toggleMenu(nav, navSections);
-  });
-  nav.prepend(hamburger);
-
-  nav.setAttribute('aria-expanded', 'false');
   // prevent mobile nav behavior on window resize
   toggleMenu(nav, navSections, isDesktop.matches);
   isDesktop.addEventListener('change', () => toggleMenu(nav, navSections, isDesktop.matches));
-
-  const navWrapper = document.createElement('div');
-  navWrapper.className = 'nav-wrapper';
-  navWrapper.append(nav);
-  block.append(navWrapper);
 
   // Intercept investor corner nav links to redirect to financial-reports with category
   // Path is dynamic — stored by the financial-results-report block in localStorage
@@ -854,24 +897,8 @@ export default async function decorate(block) {
     }
   });
 
-  if (getMetadata('breadcrumbs').toLowerCase() === 'true') {
+  if (getMetadata('breadcrumbs').toLowerCase() === 'true' && !navWrapper.querySelector('.breadcrumbs')) {
     navWrapper.append(await buildBreadcrumbs());
   }
-  const mobileSections = document.querySelector('.nav-sections .default-content-wrapper');
-  const mobileLogo = a.cloneNode(true);
-  mobileLogo.classList.add('mobile-logo');
-  mobileSections?.prepend(mobileLogo);
   block.classList.remove('dp-none');
-
-
-  try {
-    if (getMetadata('category-type') === 'retails-finance') {
-      navtools.querySelectorAll('li')[0].classList.add('active');
-    } else {
-      navtools.querySelectorAll('li')[1].classList.add('active');
-    }
-  } catch (error) {
-    console.warn(error);
-  }
-
 }

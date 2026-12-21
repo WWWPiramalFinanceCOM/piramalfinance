@@ -1,0 +1,447 @@
+/* stylelint-disable */
+/*
+ * Header when JavaScript is off.
+ * Loaded only from the <noscript> block in head.html, after header.css.
+ * The menu is already in the page; here CSS does what header.js does when it runs.
+ *
+ * Two parts:
+ *   1. this hand-written part
+ *   2. the GENERATED part at the bottom: the "open" rules of header.css, copied so that
+ *      a menu opens on hover / keyboard focus (desktop) or with the menu checkbox (mobile, tablet).
+ *      Rebuild it with:  node tools/build-header-noscript.mjs
+ */
+
+/* styles.css (not loaded without JavaScript) normally shows the header once it is built */
+header:has(.header.block) {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---- Mobile and tablet: the hamburger is a real (invisible) checkbox laid over the icon ---- */
+.header .nav-hamburger {
+  position: relative;
+}
+
+.header nav#nav .nav-hamburger .nav-toggle {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+  appearance: none;
+}
+
+/* keyboard focus: the checkbox itself stays invisible, so outline the icon area instead */
+.header nav#nav .nav-hamburger:has(.nav-toggle:focus-visible) {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+/* the button has no behaviour without JavaScript, the checkbox on top of it does the work */
+.header .nav-hamburger button {
+  pointer-events: none;
+}
+
+/* menu open: the three bars turn into an X; header.css only clears the closed-state bar background
+   when aria-expanded changes, which does not happen without JavaScript */
+.header nav#nav:has(.nav-toggle:checked) .nav-hamburger-icon {
+  background: none;
+}
+
+@media (max-width: 1200px) {
+  /* menu open: slide the mobile menu in (header.css slides it out while aria-expanded is false) */
+  .header nav#nav:has(.nav-toggle:checked) .nav-brand {
+    transform: none;
+  }
+
+  /* no accordions without JavaScript: every submenu is shown, so every link can be reached */
+  .header nav#nav .nav-brand .default-content-wrapper ul[aria-expanded] {
+    max-height: none !important; /* header.css closes them with a more specific rule */
+    overflow: visible;
+  }
+
+  /* the desktop menu list is not used on small screens */
+  .header nav#nav:has(.nav-toggle:checked) .nav-sections {
+    display: none;
+  }
+}
+
+/* GENERATED-START (node tools/build-header-noscript.mjs) */
+.header nav#nav:where(:has(.nav-toggle:checked)):not(#x) {
+  grid-template:
+  "hamburger brand" var(--nav-height) "sections sections" 1fr
+  "tools tools" var(--nav-height) / auto 1fr;
+  overflow-y: auto;
+  min-height: 100vh;
+}
+
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li>p {
+  color: var(--piramal-neutral-80);
+}
+
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x),
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li>p {
+  color: var(--dark-color);
+}
+
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x),
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li>p>a {
+  color: var(--dark-color);
+}
+
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x),
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li>p>a[title="Login"] {
+  color: var(--orange);
+}
+
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x),
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>p,
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>p>a {
+  color: var(--white) !important;
+}
+
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li>a,
+.header .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>a {
+  color: var(--darkcharcoal);
+}
+
+@media (min-width: 900px) {
+  .header nav#nav:where(:has(.nav-toggle:checked)):not(#x) {
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+.header nav#nav:where(:has(.nav-toggle:checked)):not(#x) .nav-hamburger-icon {
+  height: 22px;
+}
+
+.header nav#nav:where(:has(.nav-toggle:checked)):not(#x) .nav-hamburger-icon::before,
+.header nav#nav:where(:has(.nav-toggle:checked)):not(#x) .nav-hamburger-icon::after {
+  top: 3px;
+  left: 1px;
+  transform: rotate(45deg);
+  transform-origin: 2px 1px;
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.header nav#nav:where(:has(.nav-toggle:checked)):not(#x) .nav-hamburger-icon::after {
+  top: unset;
+  bottom: 3px;
+  transform: rotate(-45deg);
+}
+
+.header nav#nav:where(:has(.nav-toggle:checked)):not(#x) .nav-sections {
+  display: block;
+  visibility: visible;
+  align-self: start;
+}
+
+@media (min-width: 900px) {
+  .header nav#nav:where(:has(.nav-toggle:checked)):not(#x) .nav-sections {
+    align-self: unset;
+  }
+}
+
+@media (min-width: 900px) {
+  .header nav#nav .nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul {
+    display: block;
+    position: absolute;
+    left: -1em;
+    width: 200px;
+    margin-top: 12px;
+    white-space: initial;
+  }
+}
+
+.header .nav-wrapper #nav .nav-sections .default-content-wrapper>ul>li.nav-drop:is(:hover, :focus-within)>p::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  width: calc(100% + 15px);
+  height: 2px;
+  background-color: var(--orange);
+  transition: all ease 0.3s;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul::before {
+  content: "";
+  z-index: -1;
+  width: 100vw;
+  height: 100%;
+  position: absolute;
+  background-color: var(--light-color);
+  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul {
+  padding: 1.5rem 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+  width: 100%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 112px;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding-left: 33px;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li:not(:has(span img))>ul {
+  padding-left: 0;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul:has(li span img) {
+  margin: unset;
+  padding: unset;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul:has(li span img) li {
+  font-weight: 700;
+  font-family: Nunito-Bold, sans-serif;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li p {
+  
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li p span img {
+  width: 20px;
+  height: 20px;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li.nav-drop:is(:hover, :focus-within)>p::after {
+  top: unset;
+  bottom: 45%;
+  transform: rotate(315deg);
+}
+
+@media screen and (max-width: 1200px) {
+  .header nav#nav:where(:has(.nav-toggle:checked)):not(#x) {
+    min-height: unset;
+  }
+}
+
+@media screen and (min-width: 1025px) and (max-width: 1300px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul {
+    max-width: 81.25%;
+  }
+}
+
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li>a:hover {
+  color: #134F7F;
+  text-decoration: none;
+}
+
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x),
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li>p>a[title="Login"] {
+  color: black;
+}
+
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li>a,
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>a,
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>p>a {
+  display: flex;
+  gap: 12px;
+  text-decoration: unset;
+  color: #333333;
+}
+
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>p {
+  display: flex;
+  gap: 12px;
+}
+
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li>a,
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>a:first-child {
+  
+}
+
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x),
+.header-wrapper.primary .nav-wrapper #nav .section.nav-sections:where(:has(> .default-content-wrapper > ul > li:is(:hover, :focus-within))):not(#x) .default-content-wrapper>ul>li>p>a {
+  font-size: 16px;
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle {
+    position: relative;
+    cursor: pointer;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>p,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>a {
+    display: flex;
+    align-items: center;
+    color: var(--darkcharcoal) !important;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:hover,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:hover>p,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:hover>a,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:hover>p>a,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>p:hover,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>a:hover,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>p>a:hover {
+    color: #134f7f !important;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>a::after,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>p::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border: 2px solid currentcolor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-left: 8px;
+    vertical-align: middle;
+    transition: transform 0.3s ease;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:is(:hover, :focus-within)>a::after,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:is(:hover, :focus-within)>p::after {
+    transform: rotate(-135deg);
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul {
+    display: none;
+    margin-top: 8px;
+    padding-left: 16px;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle:is(:hover, :focus-within)>ul {
+    display: block;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 12px;
+    color: var(--darkcharcoal) !important;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li::before {
+    position: absolute;
+    left: 0;
+    color: var(--darkcharcoal);
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li a,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li>a,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li>a>sub {
+    text-decoration: none;
+    color: var(--darkcharcoal) !important;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: normal;
+    font-family: Nunito-Regular, sans-serif;
+  }
+}
+
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li:hover,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li:hover a,
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li:is(:hover, :focus-within)>ul>li>ul>li.nav-nested-toggle>ul>li>a:hover {
+    color: #134f7f !important;
+  }
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li.login-drop:is(:hover, :focus-within)>ul {
+  display: block;
+  position: absolute;
+  top: var(--login-card-top);
+  left: auto;
+  right: var(--login-card-right);
+  transform: none;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  max-height: 70vh;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  scrollbar-width: thin;
+  scrollbar-color: #134f7f #eee;
+  z-index: 100;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li.login-drop:is(:hover, :focus-within)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--login-card-top) - 6px);
+  right: calc(var(--login-card-right) + 16px);
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  transform: rotate(45deg);
+  z-index: 101;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li.login-drop:is(:hover, :focus-within)>ul::before {
+  display: none;
+}
+
+.header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li.login-drop:is(:hover, :focus-within)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--login-card-top) - 10px);
+  right: var(--login-card-right);
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  height: 14px;
+}
+
+@media (max-width: 1200px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li.login-drop:is(:hover, :focus-within)>ul {
+    position: fixed;
+    top: var(--login-card-top);
+    right: 16px;
+    width: min(320px, calc(100vw - 32px));
+    max-width: none;
+  }
+}
+
+.header .nav-wrapper #nav .section.nav-sections .default-content-wrapper>ul>li.login-drop:is(:hover, :focus-within)>p>a {
+  color: var(--black) !important;
+}
+/* GENERATED-END */

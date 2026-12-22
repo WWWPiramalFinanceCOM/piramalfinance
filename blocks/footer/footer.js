@@ -1,13 +1,16 @@
 import { footerInteraction } from '../../dl.js';
-import { getMetadata, loadBlocks } from '../../scripts/aem.js';
+import {
+  getMetadata, loadBlocks, loadCSS, getExtension,
+} from '../../scripts/aem.js';
 import { decorateMain, targetObject } from '../../scripts/scripts.js';
 import { loadFragment } from '../fragment/fragment.js';
 
 /**
- * loads and decorates the footer
+ * MARKUP step: loads the footer content and builds the final footer DOM (no listeners).
+ * Everything here is the same for every visitor, so the result can be produced on the server.
  * @param {Element} block The footer block element
  */
-export default async function decorate(block) {
+async function buildFooterMarkup(block) {
   // load footer as fragment
   const footerMeta = getMetadata('footer');
   const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
@@ -71,7 +74,13 @@ export default async function decorate(block) {
       li.setAttribute('role', 'presentation');
     });
   });
+}
 
+/**
+ * BEHAVIOUR step: click analytics and the sticky-button spacing. Only listeners, no markup.
+ * @param {Element} block The footer block element
+ */
+function setupFooterBehaviour(block) {
   try {
     block.querySelectorAll('li,p,h2').forEach((el) => {
       el.addEventListener('click', (e) => {
@@ -99,4 +108,32 @@ export default async function decorate(block) {
   } catch (error) {
     console.warn(error);
   }
+}
+
+/**
+ * A footer from the server already holds its inner blocks (columns, imgwithlink, ...).
+ *  - their CSS is loaded here, because blocks that are already decorated are skipped by loadBlock
+ *  - blocks the server left undecorated (image links choose the mobile or desktop picture, so they
+ *    must be decorated in the visitor's browser) are decorated now
+ * @param {Element} block The footer block element
+ */
+async function loadInnerBlocks(block) {
+  const names = new Set([...block.querySelectorAll('.block')].map((inner) => inner.dataset.blockName));
+  await Promise.all([...names].map((name) => loadCSS(`${window.hlx.codeBasePath}/blocks/${name}/${name}${getExtension('css')}`)));
+  await loadBlocks(block);
+}
+
+/**
+ * loads and decorates the footer
+ * @param {Element} block The footer block element
+ */
+export default async function decorate(block) {
+  // a footer that is already in the page (rendered on the server) only needs its behaviour:
+  // no /footer request and no rebuild
+  if (block.querySelector('.section')) {
+    await loadInnerBlocks(block);
+  } else {
+    await buildFooterMarkup(block);
+  }
+  setupFooterBehaviour(block);
 }

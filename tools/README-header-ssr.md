@@ -31,3 +31,39 @@ breadcrumbs, and the `active` tab in the tools bar (`category-type` metadata).
 * Pre-rendered page: no `/nav` request.
 * JavaScript off: desktop hover and Tab key open every menu; mobile and tablet checkbox opens the menu
   with all 85 links reachable.
+
+# Footer: server-side rendering (SSR)
+
+Same idea as the header: the footer links are in the raw page HTML and the footer is usable with
+JavaScript off, on desktop, tablet and mobile.
+
+| Piece | What it does |
+|---|---|
+| `blocks/footer/footer.js` | `buildFooterMarkup()` loads `/footer` and builds the DOM. `setupFooterBehaviour()` only adds the click analytics. If the footer already has its sections, `decorate()` skips the build and the `/footer` request, loads the CSS of the blocks inside the footer and decorates the ones the server left undecorated. |
+| `scripts/aem.js` `loadFooter` | Uses a `.footer` block that is already inside `<footer>` instead of creating one. It keeps an existing block status, so a second call (see the min note below) does not decorate the footer twice. |
+| `tools/render-footer.mjs` | Runs the real footer in headless Chrome and writes the finished footer HTML (`blocks/footer/footer-ssr.html`). |
+| `blocks/footer/footer-noscript.css` | Loaded from `<noscript>` in `head.html`, with `footer.css` and the CSS of the inner blocks (columns, imgwithlink, wrappercreation). |
+
+Edge step (not in this repo), same as the header: replace the empty `<footer></footer>` of every HTML
+page with the contents of `footer-ssr.html`. It starts with `<footer class="footer-wrapper"><div class="footer block">`;
+keep those classes. Run `node tools/render-footer.mjs --url=<a page that shows the footer>` again whenever `/footer` changes.
+
+Things that are different from the header:
+
+* **Image links (app badges, social icons) are rendered undecorated on purpose.** `imgwithlink.js` picks the
+  mobile or the desktop picture of the screen it runs on, so a footer rendered at desktop width would show
+  the wrong pictures on phones. The render script switches that one block off, so both pictures stay in the
+  page, and the visitor's browser decorates them. With JavaScript off, `footer-noscript.css` shows the right
+  picture and lays the link (row 2 of the block) invisibly over it.
+* **`no-script-style.css`**: its old "Footer css" rules (for sections directly inside `<footer>`) are now scoped
+  to `footer:not(:has(.footer.block))`, so they do not touch the finished footer.
+* **Min mode** (`<meta name="minify" content="true">`): the UAT build imports the non-min files, so the scripts are
+  loaded twice and `loadFooter` runs twice. The guard in `loadFooter` makes that safe. Production has its own
+  min build (imports point at `.min.js`), so check the header and footer there when porting.
+
+Checks that were run (local, headless Chrome):
+
+* JavaScript-built footer vs pre-rendered footer: identical DOM and screenshots at 1440, 1024 and 390 wide.
+* Pre-rendered page: no `/footer` request. Click analytics fire once per click.
+* JavaScript off: all footer links present (55 visible on desktop, 58 on tablet and mobile, same as with
+  JavaScript on); every picture lands on the right link when clicked.

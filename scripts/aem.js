@@ -886,6 +886,18 @@ async function loadHeader(header) {
  * @returns {Promise}
  */
 async function loadFooter(footer) {
+    // A footer that is already in the page (rendered on the server) is used as it is:
+    // footer.js then only adds behaviour. decorateBlock is not called on it because the
+    // finished footer is already decorated.
+    const rendered = footer.querySelector(':scope > .footer');
+    if (rendered) {
+        rendered.classList.add('block');
+        rendered.dataset.blockName = 'footer';
+        // keep the status when this runs a second time, so the footer is not decorated twice
+        rendered.dataset.blockStatus = rendered.dataset.blockStatus || 'initialized';
+        footer.classList.add('footer-wrapper');
+        return loadBlock(rendered);
+    }
     const footerBlock = buildBlock('footer', '');
     footer.append(footerBlock);
     decorateBlock(footerBlock);

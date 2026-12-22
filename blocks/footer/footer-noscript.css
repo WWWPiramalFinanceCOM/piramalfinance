@@ -1,0 +1,67 @@
+/* stylelint-disable */
+/*
+ * Footer styles for when JavaScript is off. Loaded from <noscript> in head.html, after footer.css
+ * and the CSS of the blocks inside the footer (columns, imgwithlink, wrappercreation).
+ * The footer is already in the page (see tools/README-header-ssr.md), these rules only make it visible.
+ */
+
+/* header.css hides the footer until JavaScript marks it as loaded; the footer is complete already */
+footer:has(.footer.block) {
+  opacity: 1;
+  visibility: visible;
+}
+
+/*
+ * Image links (app store badges, social icons) are left undecorated in the page, because the
+ * browser picks the mobile or desktop picture for its screen. Without JavaScript the rows are:
+ *   1 desktop picture, 2 the link, 3 mobile picture (optional), 4-6 labels used by analytics.
+ * Show the picture and lay the link (row 2) invisibly over it, so the picture is clickable.
+ */
+.footer .imgwithlink {
+  position: relative;
+  display: inline-block;
+}
+
+.footer .imgwithlink > div:nth-child(n + 3) {
+  display: none; /* mobile picture (shown below on phones) and the labels */
+}
+
+.footer .imgwithlink > div:nth-child(2) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.footer .imgwithlink > div:nth-child(2) div,
+.footer .imgwithlink > div:nth-child(2) p,
+.footer .imgwithlink > div:nth-child(2) a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0; /* the link must start at the top of the picture */
+}
+
+/* the pictures are large originals: give them the size the footer uses */
+.footer .imgwithlink picture img {
+  height: 40px;
+  width: auto;
+}
+
+/* phones: use the mobile picture when there is one, and the smaller sizes */
+@media (max-width: 767px) {
+  .footer .imgwithlink picture img {
+    height: 38px;
+  }
+
+  .footer-follow-us-wrapper .imgwithlink picture img {
+    height: 24px;
+  }
+
+  .footer .imgwithlink:has(> div:nth-child(3) picture) > div:nth-child(1) {
+    display: none;
+  }
+
+  .footer .imgwithlink > div:nth-child(3):has(picture) {
+    display: block;
+  }
+}

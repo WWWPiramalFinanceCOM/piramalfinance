@@ -387,6 +387,11 @@ body.modal-open footer {
   align-items: center;
 }
 
+/* checkbox used by the JavaScript-off menu (see header-noscript.css) */
+.header nav#nav .nav-hamburger .nav-toggle {
+  display: none;
+}
+
 .header nav#nav .nav-hamburger button {
   height: 22px;
   margin: 0;
@@ -2246,4 +2251,13 @@ body.modal-open footer {
 /* stylelint-disable-next-line no-descending-specificity */
 .header .nav-wrapper #nav .section.nav-sections .default-content-wrapper>ul>li.login-drop[aria-expanded="true"]>p>a {
   color: var(--black) !important;
+}
+
+/* Mega-menu column count: header.js writes --nav-cols (1 to 4) on each menu list.
+   Same result as the inline style it replaces, but it works for any markup, also when
+   the header is rendered on the server. Desktop only. */
+@media (min-width: 1201px) {
+  .header .nav-wrapper #nav>.nav-sections .default-content-wrapper>ul>li>ul[style*="--nav-cols"] {
+    grid-template-columns: repeat(var(--nav-cols), minmax(0, 1fr)) !important;
+  }
 }

@@ -870,7 +870,8 @@ async function loadHeader(header) {
     if (rendered) {
         rendered.classList.add('block');
         rendered.dataset.blockName = 'header';
-        rendered.dataset.blockStatus = 'initialized';
+        // keep the status when this runs a second time, so the header is not decorated twice
+        rendered.dataset.blockStatus = rendered.dataset.blockStatus || 'initialized';
         header.classList.add('header-wrapper');
         return loadBlock(rendered);
     }

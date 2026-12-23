@@ -95,6 +95,9 @@ function setupFooterBehaviour(block) {
             console.warn(error);
           }
         }
+        // Only links have an href. A click on plain text (h2, p, li) stops here, as it did
+        // before, but without the console error.
+        if (!e.target.href) return false;
         if (e.target.href.includes('/modals/')) {
           return false;
         }

@@ -227,6 +227,75 @@ main > div:has(.las-interest) {
   font-weight: 800;
 }
 
+/*
+ * Row 5 as a real <table> (preferred). Authored in the rich text as a table:
+ *   header row (<th>)                     = Days | Amount used | Interest for the period
+ *   <strong>Day 1 to 20</strong>          = days cell; the amount is plain text; the interest is <em>
+ *   last row: one cell across 2 columns   = the total row (bold label), then the total in <em>
+ * The bulleted-list version above is kept so older authored pages keep working until they are re-authored.
+ */
+.las-interest > div:has(h3) table {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--las-interest-line);
+  border-radius: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-family: var(--las-font);
+}
+
+.las-interest > div:has(h3) :is(th, td) {
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-top: 1px solid var(--las-interest-line);
+  background: var(--las-white);
+  color: var(--las-ink);
+  font-family: var(--las-font);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* Days column 32% wide, interest column 28% wide, the amount takes the rest */
+.las-interest > div:has(h3) :is(th, td):first-child:not([colspan]) {
+  width: 32%;
+}
+
+.las-interest > div:has(h3) :is(th, td):last-child {
+  width: 28%;
+}
+
+.las-interest > div:has(h3) td strong {
+  font-weight: 400;
+}
+
+.las-interest > div:has(h3) td em {
+  font-style: normal;
+}
+
+/* Column headings: the header row has no line above it */
+.las-interest > div:has(h3) th {
+  border-top: 0;
+  background: var(--las-rose);
+  color: #4d4d4d;
+  font-weight: 700;
+}
+
+/* Last row = the total, in orange */
+.las-interest > div:has(h3) tbody tr:last-child td {
+  background: var(--las-peach);
+  color: var(--las-orange);
+  font-weight: 800;
+}
+
+.las-interest > div:has(h3) tbody tr:last-child td strong {
+  color: #000;
+  font-weight: 800;
+}
+
 /* Row 6: two comparison boxes side by side */
 .las-interest > div:has(ul):has(p):not(:has(h3)) ul {
   display: grid;
@@ -433,6 +502,20 @@ main > div:has(.las-interest) {
   /* The total row: the label takes the first two columns */
   .las-interest > div:has(h3) li:last-child strong {
     grid-column: 1 / 3;
+  }
+
+  /* The same table as a real <table>: smaller cells, the interest column is 122px wide */
+  .las-interest > div:has(h3) :is(th, td) {
+    padding: 12px 10px;
+    font-size: 14px;
+  }
+
+  .las-interest > div:has(h3) :is(th, td):first-child:not([colspan]) {
+    width: auto;
+  }
+
+  .las-interest > div:has(h3) :is(th, td):last-child {
+    width: 122px;
   }
 
   /* Comparison boxes */

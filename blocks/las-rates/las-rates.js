@@ -11,7 +11,7 @@ export default function decorate(block) {
   const rows = [...block.children];
   const headingIndex = rows.findIndex((row) => row.querySelector('h2'));
   rows.forEach((row, index) => {
-    if (row.querySelector('h2') || row.querySelector('ul')) return;
+    if (row.querySelector('h2, ul, table')) return;
     row.classList.add(index < headingIndex ? 'las-rates-label' : 'las-rates-banner');
   });
   block.classList.add('las-rates-ready');

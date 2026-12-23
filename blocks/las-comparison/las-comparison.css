@@ -351,6 +351,9 @@
   .las-comparison table {
     display: table;
     min-width: 760px;
+
+    /* Fixed layout: the factor column is 240px (set below) and the two answer columns share the rest equally */
+    table-layout: fixed;
   }
 
   .las-comparison thead {

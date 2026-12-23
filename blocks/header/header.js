@@ -422,14 +422,8 @@ function buildMobileMenu(menu) {
     else otherList.append(li);
   });
 
-  // mobile-only extras that are not authored in /nav (skipped once an author adds them)
+  // mobile-only extra that is not authored in /nav (skipped once an author adds it)
   const hasLink = (part) => menu.querySelector(`a[href*="${part}"]`);
-  if (productList && !hasLink('help.piramalfinance.com/company')) {
-    const company = document.createElement('li');
-    company.innerHTML = '<p><a href="https://help.piramalfinance.com/company" title="Company">Company</a></p>';
-    styleAsRow(company.firstElementChild);
-    productList.append(company);
-  }
 
   // same shape as the old mobile menu: Loan Products holds the rows list, then the sections list
   firstSection?.append(otherList);

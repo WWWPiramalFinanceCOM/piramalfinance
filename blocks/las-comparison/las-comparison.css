@@ -226,8 +226,16 @@
   color: var(--las-white);
 }
 
-/* A small round tick (Loan Against Securities) or cross (Selling) in front of an answer */
-.las-comparison td:is(:has(.icon-check), :has(.icon-cross))::before {
+/*
+ * A small round tick (Loan Against Securities) or cross (Selling) in front of an answer.
+ * Two ways to get them, so the page source does not need an empty <span> for every mark:
+ *  - Without marks (the page source stays clean): rows 2 to 8 of the table get a tick in the
+ *    Loan Against Securities column and a cross in the Selling column, by position.
+ *  - With marks: the author starts an answer with :check: or :cross: and the mark stays with its
+ *    answer when rows are added, moved or deleted. A table that has any mark uses only these.
+ */
+.las-comparison td:is(:has(.icon-check), :has(.icon-cross))::before,
+.las-comparison:not(:has(.icon)) tbody tr:nth-child(n+2):nth-child(-n+8) td:is(:nth-child(2), :nth-child(3))::before {
   content: "";
   display: inline-block;
   width: 20px;
@@ -238,12 +246,14 @@
   vertical-align: top;
 }
 
-.las-comparison td:has(.icon-check)::before {
+.las-comparison td:has(.icon-check)::before,
+.las-comparison:not(:has(.icon)) tbody tr:nth-child(n+2):nth-child(-n+8) td:nth-child(2)::before {
   background-color: #e6f6ec;
   background-image: url("icons/check.svg");
 }
 
-.las-comparison td:has(.icon-cross)::before {
+.las-comparison td:has(.icon-cross)::before,
+.las-comparison:not(:has(.icon)) tbody tr:nth-child(n+2):nth-child(-n+8) td:nth-child(3)::before {
   background-color: var(--las-rose);
   background-image: url("icons/cross.svg");
 }
